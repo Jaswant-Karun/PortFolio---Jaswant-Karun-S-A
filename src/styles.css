@@ -1,0 +1,434 @@
+:root {
+  color-scheme: dark;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --bg: #07131f;
+  --panel: rgba(14, 24, 38, 0.9);
+  --panel-strong: rgba(20, 33, 51, 0.98);
+  --line: rgba(177, 213, 255, 0.18);
+  --text: #eef6ff;
+  --muted: #94a9c4;
+  --accent: #ff9d2f;
+  --accent-2: #3ac7ff;
+  --accent-3: #7df2a4;
+  --shadow: 0 20px 60px rgba(0, 0, 0, 0.38);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background:
+    radial-gradient(circle at top, rgba(59, 120, 196, 0.24), transparent 34%),
+    linear-gradient(180deg, #07131f 0%, #040910 100%);
+  color: var(--text);
+  overflow: hidden;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+canvas {
+  display: block;
+}
+
+.app-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(11, 22, 36, 0.55), rgba(4, 9, 16, 0.75));
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sky-glow {
+  position: absolute;
+  width: 36rem;
+  height: 36rem;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.sky-glow-left {
+  top: -10rem;
+  left: -10rem;
+  background: rgba(58, 199, 255, 0.4);
+}
+
+.sky-glow-right {
+  right: -8rem;
+  bottom: -12rem;
+  background: rgba(255, 157, 47, 0.3);
+}
+
+.login-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(90, 220, 255, 0.25), transparent 30%),
+    radial-gradient(circle at 80% 20%, rgba(255, 174, 68, 0.2), transparent 26%),
+    linear-gradient(180deg, #07131f, #040910);
+}
+
+.login-backdrop {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 42px 42px;
+  -webkit-mask-image: radial-gradient(circle at center, black 10%, transparent 80%);
+  mask-image: radial-gradient(circle at center, black 10%, transparent 80%);
+  opacity: 0.55;
+}
+
+.login-card {
+  position: relative;
+  width: min(560px, calc(100vw - 2rem));
+  padding: 2.1rem;
+  border-radius: 28px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(19, 30, 46, 0.94), rgba(9, 18, 29, 0.96));
+  box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+.login-badge,
+.quest-entry-tag,
+.info-tag,
+.hud-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.38rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: rgba(58, 199, 255, 0.12);
+  color: #b5eaff;
+}
+
+.login-card h1 {
+  margin: 1rem 0 0.7rem;
+  font-size: clamp(2rem, 6vw, 4rem);
+  line-height: 0.95;
+}
+
+.login-card p,
+.hud-subtitle,
+.info-panel p,
+.login-footnote,
+.quest-entry span {
+  color: var(--muted);
+}
+
+.login-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.4rem 0;
+}
+
+.login-fields label {
+  display: grid;
+  gap: 0.55rem;
+  font-size: 0.9rem;
+}
+
+.login-fields input {
+  width: 100%;
+  padding: 0.9rem 1rem;
+  color: var(--text);
+  border-radius: 16px;
+  border: 1px solid rgba(177, 213, 255, 0.18);
+  background: rgba(7, 14, 24, 0.85);
+}
+
+.primary-button,
+.secondary-button,
+.ghost-button,
+.close-button {
+  border: 0;
+  border-radius: 999px;
+  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.primary-button,
+.secondary-button {
+  padding: 0.92rem 1.35rem;
+  font-weight: 700;
+}
+
+.primary-button {
+  background: linear-gradient(135deg, #ffb04a, #ff861f);
+  color: #241200;
+  box-shadow: 0 14px 30px rgba(255, 138, 33, 0.28);
+}
+
+.secondary-button {
+  background: rgba(58, 199, 255, 0.14);
+  color: #dff6ff;
+}
+
+.ghost-button,
+.close-button {
+  padding: 0.7rem 1rem;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  border: 1px solid rgba(177, 213, 255, 0.16);
+}
+
+.primary-button:hover,
+.secondary-button:hover,
+.ghost-button:hover,
+.close-button:hover {
+  transform: translateY(-1px);
+}
+
+.hud {
+  position: absolute;
+  inset: 0;
+  padding: 1.1rem;
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  grid-template-rows: auto 1fr;
+  gap: 1rem;
+  pointer-events: none;
+}
+
+.hud-topbar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.15rem;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: rgba(10, 18, 29, 0.74);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  pointer-events: auto;
+}
+
+.hud-topbar h2 {
+  margin: 0.1rem 0;
+  font-size: 1.4rem;
+}
+
+.hud-panel {
+  align-self: start;
+  width: min(100%, 22rem);
+  margin-left: 0.1rem;
+  padding: 1rem;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(16, 27, 42, 0.94), rgba(9, 17, 28, 0.94));
+  box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  pointer-events: auto;
+}
+
+.quest-panel {
+  margin-top: 1rem;
+}
+
+.stats-panel {
+  margin-top: 1rem;
+  justify-self: end;
+}
+
+.panel-title {
+  margin-bottom: 0.9rem;
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #cce9ff;
+}
+
+.quest-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.quest-entry {
+  display: grid;
+  gap: 0.35rem;
+  text-align: left;
+  border: 1px solid rgba(177, 213, 255, 0.12);
+  border-radius: 18px;
+  padding: 0.85rem;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text);
+}
+
+.quest-entry.is-active {
+  border-color: rgba(122, 209, 255, 0.72);
+  box-shadow: 0 0 0 1px rgba(122, 209, 255, 0.24) inset;
+}
+
+.quest-entry strong {
+  font-size: 1rem;
+}
+
+.quest-entry span {
+  font-size: 0.88rem;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.stat-card {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.9rem;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(177, 213, 255, 0.1);
+}
+
+.stat-card span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.stat-card strong {
+  font-size: 1.15rem;
+}
+
+.info-panel {
+  position: absolute;
+  right: 1.1rem;
+  bottom: 1.1rem;
+  width: min(410px, calc(100vw - 2.2rem));
+  padding: 1rem 1rem 1.1rem;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(15, 24, 38, 0.98), rgba(7, 13, 23, 0.98));
+  box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  pointer-events: auto;
+}
+
+.info-header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.info-panel h3 {
+  margin: 0.65rem 0 0;
+  font-size: 1.6rem;
+}
+
+.info-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 1.1rem;
+}
+
+.compact {
+  padding-inline: 1rem;
+}
+
+.mobile-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  padding: 0.7rem 1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(177, 213, 255, 0.16);
+  background: rgba(10, 18, 29, 0.72);
+  color: #cfe5ff;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  pointer-events: none;
+}
+
+@media (max-width: 1100px) {
+  .hud {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+  }
+
+  .hud-panel,
+  .stats-panel {
+    width: min(100%, 28rem);
+    justify-self: start;
+  }
+
+  .info-panel {
+    top: auto;
+    left: 1rem;
+    right: 1rem;
+    bottom: 4.5rem;
+    width: auto;
+  }
+}
+
+@media (max-width: 720px) {
+  body {
+    overflow: auto;
+  }
+
+  .login-card {
+    padding: 1.35rem;
+    border-radius: 22px;
+  }
+
+  .login-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .hud {
+    padding: 0.7rem;
+  }
+
+  .hud-topbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .mobile-hint {
+    width: calc(100vw - 1.4rem);
+    text-align: center;
+  }
+}
