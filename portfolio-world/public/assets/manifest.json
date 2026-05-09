@@ -1,0 +1,23 @@
+{
+  "models": [
+    {
+      "id": "player",
+      "path": "/assets/models/player.glb",
+      "type": "gltf"
+    }
+  ],
+  "textures": [
+    {
+      "id": "default-tex",
+      "path": "/assets/textures/default.png",
+      "type": "png"
+    }
+  ],
+  "audio": [
+    {
+      "id": "ambient",
+      "path": "/assets/audio/ambient-loop.mp3",
+      "loop": true
+    }
+  ]
+}
