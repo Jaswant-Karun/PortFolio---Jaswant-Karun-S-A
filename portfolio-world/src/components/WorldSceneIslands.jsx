@@ -4,7 +4,7 @@ import { Sky } from '@react-three/drei';
 import CityWorld from './CityWorld';
 import Player from './Player';
 
-export default function WorldSceneIslands({ onPlayerMove, discovered, onDiscover, cameraMode, onSetCameraMode, mounted }) {
+export default function WorldSceneIslands({ onPlayerMove, discovered, onDiscover, currentTargetId, cameraMode, onSetCameraMode, mounted }) {
   const playerPosRef = useRef({ x: 0, z: 60 });
   const lastSent = useRef({ x: -9999, z: -9999 });
 
@@ -27,7 +27,7 @@ export default function WorldSceneIslands({ onPlayerMove, discovered, onDiscover
       <Sky distance={4500} sunPosition={[100, 60, 100]} turbidity={6} rayleigh={2} />
       <hemisphereLight args={['#d8ecff', '#3a4a3a', 0.9]} />
       <directionalLight position={[180, 240, 90]} intensity={1.25} />
-      <CityWorld discovered={discovered} onDiscover={onDiscover} playerPosRef={playerPosRef} />
+      <CityWorld discovered={discovered} onDiscover={onDiscover} playerPosRef={playerPosRef} currentTargetId={currentTargetId} />
       <Player
         playerPosRef={playerPosRef}
         onPositionChange={handlePosition}

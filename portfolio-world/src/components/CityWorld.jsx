@@ -357,24 +357,46 @@ function RoamingCitizens({ roads, count = 340 }) {
   );
 }
 
-function LandmarkBuildings({ slots, discovered, onDiscover, playerPosRef }) {
+// Beacon beam of the current objective pulses so it is easy to spot.
+function PulsingBeacon({ color }) {
+  const ref = useRef();
+  useFrame((state) => {
+    if (ref.current) {
+      ref.current.material.opacity = 0.35 + Math.sin(state.clock.elapsedTime * 3) * 0.25;
+    }
+  });
+  return (
+    <mesh ref={ref} position={[0, 40, 0]}>
+      <cylinderGeometry args={[0.7, 0.7, 46, 8, 1, true]} />
+      <meshBasicMaterial color={color} transparent opacity={0.45} side={THREE.DoubleSide} depthWrite={false} />
+    </mesh>
+  );
+}
+
+function LandmarkBuildings({ slots, discovered, onDiscover, playerPosRef, currentTargetId }) {
   const discoveredRef = useRef(discovered);
+  const currentRef = useRef(currentTargetId);
   useEffect(() => {
     discoveredRef.current = discovered;
   }, [discovered]);
+  useEffect(() => {
+    currentRef.current = currentTargetId;
+  }, [currentTargetId]);
 
   useFrame(() => {
     if (!playerPosRef?.current) return;
     const p = playerPosRef.current;
-    for (const landmark of landmarks) {
-      if (discoveredRef.current.includes(landmark.id)) continue;
-      const slot = slots[landmark.slot];
-      if (!slot) continue;
-      const dx = slot.x - p.x;
-      const dz = slot.z - p.z;
-      if (dx * dx + dz * dz < 64) {
-        onDiscover(landmark.id);
-      }
+    // strict order: only the current objective can be discovered
+    const targetId = currentRef.current;
+    if (!targetId || discoveredRef.current.includes(targetId)) return;
+    const landmark = landmarks.find((l) => l.id === targetId);
+    if (!landmark) return;
+    const slot = slots[landmark.slot];
+    if (!slot) return;
+    const dx = slot.x - p.x;
+    const dz = slot.z - p.z;
+    if (dx * dx + dz * dz < 64) {
+      onDiscover(landmark.id);
     }
   });
 
@@ -384,21 +406,33 @@ function LandmarkBuildings({ slots, discovered, onDiscover, playerPosRef }) {
         const slot = slots[landmark.slot];
         if (!slot) return null;
         const found = discovered.includes(landmark.id);
+        const isTarget = !found && landmark.id === currentTargetId;
+        const locked = !found && !isTarget;
         return (
           <group key={landmark.id} position={[slot.x, 0, slot.z]}>
             <mesh position={[0, 17, 0]}>
               <boxGeometry args={[10, 34, 10]} />
-              <meshStandardMaterial color={landmark.color} emissive={landmark.color} emissiveIntensity={found ? 0.5 : 0.18} roughness={0.4} metalness={0.2} />
+              <meshStandardMaterial
+                color={locked ? '#5a6270' : landmark.color}
+                emissive={locked ? '#2a303a' : landmark.color}
+                emissiveIntensity={found ? 0.5 : isTarget ? 0.4 : 0.1}
+                roughness={0.4}
+                metalness={0.2}
+              />
             </mesh>
-            <mesh position={[0, 40, 0]}>
-              <cylinderGeometry args={[0.7, 0.7, 46, 8, 1, true]} />
-              <meshBasicMaterial color={landmark.color} transparent opacity={found ? 0.5 : 0.22} side={THREE.DoubleSide} depthWrite={false} />
-            </mesh>
-            <Text position={[0, 37, 0]} fontSize={2.4} color="#ffffff" anchorX="center" anchorY="middle" outlineWidth={0.12} outlineColor="#000000">
+            {isTarget ? (
+              <PulsingBeacon color={landmark.color} />
+            ) : (
+              <mesh position={[0, 40, 0]}>
+                <cylinderGeometry args={[0.7, 0.7, 46, 8, 1, true]} />
+                <meshBasicMaterial color={locked ? '#6a7280' : landmark.color} transparent opacity={found ? 0.5 : 0.14} side={THREE.DoubleSide} depthWrite={false} />
+              </mesh>
+            )}
+            <Text position={[0, 37, 0]} fontSize={2.4} color={locked ? '#9aa3ad' : '#ffffff'} anchorX="center" anchorY="middle" outlineWidth={0.12} outlineColor="#000000">
               {landmark.title}
             </Text>
-            <Text position={[0, 33.5, 0]} fontSize={1.3} color="#ffe9b0" anchorX="center" anchorY="middle" outlineWidth={0.08} outlineColor="#000000">
-              {slot.islandName}
+            <Text position={[0, 33.5, 0]} fontSize={1.3} color={isTarget ? '#ffe066' : locked ? '#7d858f' : '#ffe9b0'} anchorX="center" anchorY="middle" outlineWidth={0.08} outlineColor="#000000">
+              {found ? slot.islandName : isTarget ? `▼ OBJECTIVE · ${slot.islandName}` : `🔒 Locked · ${slot.islandName}`}
             </Text>
           </group>
         );
@@ -407,7 +441,7 @@ function LandmarkBuildings({ slots, discovered, onDiscover, playerPosRef }) {
   );
 }
 
-export default function CityWorld({ discovered, onDiscover, playerPosRef }) {
+export default function CityWorld({ discovered, onDiscover, playerPosRef, currentTargetId }) {
   const layout = useMemo(() => getCityLayout(), []);
 
   return (
@@ -422,7 +456,7 @@ export default function CityWorld({ discovered, onDiscover, playerPosRef }) {
       <InstancedMountains mountains={layout.mountains} />
       <Waterfalls waterfalls={layout.waterfalls} />
       <RoamingCitizens roads={layout.roads} count={340} />
-      <LandmarkBuildings slots={layout.landmarkSlots} discovered={discovered} onDiscover={onDiscover} playerPosRef={playerPosRef} />
+      <LandmarkBuildings slots={layout.landmarkSlots} discovered={discovered} onDiscover={onDiscover} playerPosRef={playerPosRef} currentTargetId={currentTargetId} />
     </group>
   );
 }

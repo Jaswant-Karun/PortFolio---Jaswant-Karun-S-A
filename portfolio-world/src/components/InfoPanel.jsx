@@ -1,4 +1,4 @@
-import { projects, resume, skills, achievements, leadership } from '../data/portfolio';
+import { projects, resume, skills, achievements, leadership, certifications } from '../data/portfolio';
 
 function experienceFacts() {
   const items = resume.sections.find((section) => section.id === 'experience')?.items ?? [];
@@ -29,7 +29,10 @@ function getQuestFacts(quest) {
   }
 
   if (quest.id === 'achievements') {
-    return achievements.map((item) => ({ title: item.title, detail: item.detail }));
+    return [
+      ...achievements.map((item) => ({ title: item.title, detail: item.detail })),
+      ...certifications.map((item) => ({ title: `🎓 ${item.title}`, detail: item.detail })),
+    ];
   }
 
   if (quest.id === 'leadership') {
@@ -68,7 +71,7 @@ export default function InfoPanel({ quest, onClose }) {
       <p>{quest.detail}</p>
       {facts.length > 0 && (
         <div className="info-facts">
-          {facts.slice(0, 4).map((fact, index) => (
+          {facts.map((fact, index) => (
             <article key={`${fact.title}-${index}`} className="fact-card">
               <strong>{fact.title}</strong>
               {fact.detail ? <span>{fact.detail}</span> : null}
