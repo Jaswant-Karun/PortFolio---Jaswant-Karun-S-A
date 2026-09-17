@@ -13,7 +13,7 @@ import DialogBox from './ui/DialogBox';
 
 const DEFAULT_GAME_SETTINGS = {
   fpsCap: true,
-  petFootprints: true,
+  petFootprints: false,
   vehicleAutoEquip: false,
   language: 'English',
   highContrast: false,
@@ -179,12 +179,12 @@ export default function App() {
 
   const loadingStage =
     loadingProgress < 30
-      ? 'Provisioning Instance'
+      ? 'Initializing Engine'
       : loadingProgress < 65
-        ? 'Syncing Cloud Data'
+        ? 'Loading Scene Data'
         : loadingProgress < 90
           ? 'Calibrating Mission Grid'
-          : 'Launching AWS Quest';
+          : 'Launching Portfolio';
 
   return (
     <QuestProvider>
@@ -199,11 +199,11 @@ export default function App() {
       ) : isReady && entryMode === 'professional' ? (
         <section className="professional-shell">
           <div className="professional-card">
-            <div className="professional-tag">AWS Quest · Professional</div>
+            <div className="professional-tag">MY PortFolio · Professional</div>
             <h1>Professional portfolio view</h1>
             <p>
               This mode stays clean on purpose for companies and hiring teams. Switch to
-              Start Game to explore the full AWS Quest city world.
+              Start Game to explore the full portfolio city world.
             </p>
             <div className="professional-actions">
               <button type="button" className="landing-primary" onClick={() => handleChooseMode('student')}>

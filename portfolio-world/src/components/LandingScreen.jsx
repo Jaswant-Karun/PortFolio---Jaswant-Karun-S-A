@@ -3,9 +3,9 @@ import Settings from '../ui/Settings';
 
 const COPY = {
   English: {
-    title: "Jaswant Karun · AWS Quest",
-    subtitle: 'An AWS-themed city portfolio game experience',
-    kicker: 'AWS / AI / Frontend',
+    title: 'MY PortFolio',
+    subtitle: 'An interactive city-based portfolio game experience',
+    kicker: 'Cloud / AI / Frontend',
     heading: 'Choose how you want to explore the portfolio.',
     body: 'Professional mode is built for companies and hiring teams. Start Game mode is built for students and visitors who want a more playful portfolio journey.',
     primary: 'Professional Portfolio',
@@ -19,7 +19,7 @@ const COPY = {
   Tamil: {
     title: 'ஜஸ்வந்த் கருண் போர்ட்ஃபோலியோ',
     subtitle: 'நகர அடிப்படையிலான போர்ட்ஃபோலியோ அனுபவம்',
-    kicker: 'AWS / AI / ஃப்ரண்ட்எண்ட்',
+    kicker: 'கிளவுட் / AI / ஃப்ரண்ட்எண்ட்',
     heading: 'போர்ட்ஃபோலியோவை எப்படி பார்க்க வேண்டும் என்பதைத் தேர்வு செய்யுங்கள்.',
     body: 'Professional mode நிறுவனம் மற்றும் hiring குழுக்களுக்கு. Start Game mode மாணவர்கள் மற்றும் பார்வையாளர்களுக்கான அனுபவம்.',
     primary: 'Professional Portfolio',
@@ -33,7 +33,7 @@ const COPY = {
   Hindi: {
     title: 'जसवंत करुण पोर्टफोलियो',
     subtitle: 'सिटी-बेस्ड पोर्टफोलियो गेम अनुभव',
-    kicker: 'AWS / AI / फ्रंटएंड',
+    kicker: 'क्लाउड / AI / फ्रंटएंड',
     heading: 'पोर्टफोलियो को कैसे एक्सप्लोर करना है, चुनें।',
     body: 'Professional mode कंपनियों और hiring टीम के लिए है। Start Game mode छात्रों और विज़िटर्स के लिए है।',
     primary: 'Professional Portfolio',

@@ -1,6 +1,6 @@
 import React, { useRef, useMemo, useState, useEffect } from 'react';
 import { Canvas, useThree, useFrame } from '@react-three/fiber';
-import { Float, Grid, Text } from '@react-three/drei';
+import { Grid, Text } from '@react-three/drei';
 
 
 import * as THREE from 'three';
@@ -207,7 +207,7 @@ function Waterfall({ position = [0, 0, 0], height = 6, width = 2.2, color = '#7e
 function RoadStrip({ position = [0, 0, 0], length = 18, width = 8.2, rotation = 0 }) {
   return (
     <group position={position} rotation={[0, rotation, 0]}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <mesh rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[length, width]} />
         <meshStandardMaterial color="#243041" roughness={0.95} metalness={0.03} />
       </mesh>
@@ -215,77 +215,27 @@ function RoadStrip({ position = [0, 0, 0], length = 18, width = 8.2, rotation = 
         <planeGeometry args={[length * 0.96, width * 0.09]} />
         <meshStandardMaterial color="#ffd56b" emissive="#ffcf4d" emissiveIntensity={0.12} />
       </mesh>
-      <mesh position={[0, 0.022, width * 0.32]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[length * 0.94, width * 0.06]} />
-        <meshStandardMaterial color="#f9fbff" opacity={0.82} transparent />
-      </mesh>
-      <mesh position={[0, 0.022, -width * 0.32]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[length * 0.94, width * 0.06]} />
-        <meshStandardMaterial color="#f9fbff" opacity={0.82} transparent />
-      </mesh>
+
     </group>
   );
 }
 
 function BuildingWithWindows({ position = [0, 0, 0], width = 2.4, height = 6, depth = 2.4, color = '#ffffff', index = 0 }) {
-  const seed = (index * 12821) % 10000;
-  const rand = (v) => Math.abs(Math.sin((v + seed) * 12.9898) * 43758.5453) % 1;
+
   
-  // Determine window layout based on building dimensions
-  const windowCountX = Math.max(2, Math.floor(width * 1.2));
-  const windowCountY = Math.max(2, Math.floor(height * 0.6));
-  const windowSpacingX = width / (windowCountX + 1);
-  const windowSpacingY = height / (windowCountY + 1);
+
   
   return (
     <group position={position}>
       {/* Main building body */}
-      <mesh castShadow receiveShadow>
+      <mesh>
         <boxGeometry args={[width, height, depth]} />
         <meshStandardMaterial color={color} metalness={0.12} roughness={0.4} />
       </mesh>
       
-      {/* Windows - front face */}
-      {Array.from({ length: windowCountY }).map((_, y) =>
-        Array.from({ length: windowCountX }).map((_, x) => {
-          const litWindow = rand(x + y * 100) > 0.35;
-          const wX = -width / 2 + windowSpacingX * (x + 1);
-          const wY = -height / 2 + windowSpacingY * (y + 1);
-          return (
-            <mesh key={`w-f-${x}-${y}`} position={[wX, wY, depth / 2 + 0.01]}>
-              <boxGeometry args={[0.28, 0.28, 0.05]} />
-              <meshStandardMaterial
-                color={litWindow ? '#ffee88' : '#1a1a2e'}
-                emissive={litWindow ? '#ffaa00' : '#0a0a10'}
-                emissiveIntensity={litWindow ? 0.8 : 0.1}
-                metalness={0.6}
-                roughness={0.2}
-              />
-            </mesh>
-          );
-        })
-      )}
+
       
-      {/* Windows - back face */}
-      {Array.from({ length: windowCountY }).map((_, y) =>
-        Array.from({ length: windowCountX }).map((_, x) => {
-          const litWindow = rand(x + y * 100 + 1000) > 0.4;
-          const wX = -width / 2 + windowSpacingX * (x + 1);
-          const wY = -height / 2 + windowSpacingY * (y + 1);
-          return (
-            <mesh key={`w-b-${x}-${y}`} position={[wX, wY, -depth / 2 - 0.01]}>
-              <boxGeometry args={[0.28, 0.28, 0.05]} />
-              <meshStandardMaterial
-                color={litWindow ? '#ffee88' : '#1a1a2e'}
-                emissive={litWindow ? '#ffaa00' : '#0a0a10'}
-                emissiveIntensity={litWindow ? 0.8 : 0.1}
-                metalness={0.6}
-                roughness={0.2}
-              />
-            </mesh>
-          );
-        })
-      )}
+
       
       {/* Door */}
       <mesh position={[0, -height / 2 + 0.5, depth / 2 + 0.01]}>
