@@ -182,7 +182,8 @@ export const leadership = [
 ];
 
 // Hidden-object quest landmarks. `slot` indexes into citySystem landmarkSlots
-// so world positions stay in a single source of truth.
+// so world positions stay in a single source of truth. Landmarks are spread
+// across the archipelago - most require a boat ride to another island.
 export const landmarks = [
   {
     id: 'profile',
@@ -190,7 +191,7 @@ export const landmarks = [
     title: 'Profile Hall',
     slot: 0,
     color: '#ff9d2f',
-    hint: 'North-west quarter, two blocks in from the corner - the warm-lit tower.',
+    hint: 'On Harbor Central (start island), in the north-west district - the warm-lit tower.',
   },
   {
     id: 'education',
@@ -198,7 +199,7 @@ export const landmarks = [
     title: 'Education Academy',
     slot: 1,
     color: '#59d2ff',
-    hint: 'North-east corner of the grid, past the last avenue before the mountains.',
+    hint: 'Ride a boat north-west to Northcrest island - the tower stands near its center.',
   },
   {
     id: 'achievements',
@@ -206,7 +207,7 @@ export const landmarks = [
     title: 'Achievement Monument',
     slot: 4,
     color: '#ffd76a',
-    hint: 'Far north edge, just west of the central north avenue.',
+    hint: 'Sail west to Westdock Isle, past the docks - the monument glows gold at night.',
   },
   {
     id: 'leadership',
@@ -214,7 +215,7 @@ export const landmarks = [
     title: 'Leadership Forum',
     slot: 5,
     color: '#8bff7a',
-    hint: 'West edge of the city, just south of the river crossing.',
+    hint: 'Take a boat due north to tiny Mistfall Key - the forum is its only tower.',
   },
   {
     id: 'internships',
@@ -222,7 +223,7 @@ export const landmarks = [
     title: 'Internship Exchange',
     slot: 6,
     color: '#c792ff',
-    hint: 'East edge of the city, just north of the river.',
+    hint: 'Sail south to Gullpoint, the smallest island - the exchange hugs its shore.',
   },
   {
     id: 'projects',
@@ -230,7 +231,7 @@ export const landmarks = [
     title: 'Project Museum',
     slot: 2,
     color: '#6ec6ff',
-    hint: 'South-west quarter, deep in the residential blocks.',
+    hint: 'Ride a boat north-east to Eastport island - the museum sits mid-town.',
   },
   {
     id: 'skills',
@@ -238,7 +239,7 @@ export const landmarks = [
     title: 'Skills Dock',
     slot: 7,
     color: '#7df2a4',
-    hint: 'South edge, just east of the central south avenue.',
+    hint: 'Back on Harbor Central, in the sunny south-east district by the water.',
   },
   {
     id: 'contact',
@@ -246,6 +247,6 @@ export const landmarks = [
     title: 'Contact Portal',
     slot: 3,
     color: '#ff6ea8',
-    hint: 'South-east corner, right beside the lake.',
+    hint: 'Sail south-east to Sunset Bay island - the portal shines pink at its heart.',
   },
 ];

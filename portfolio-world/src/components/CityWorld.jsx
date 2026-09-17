@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Text } from '@react-three/drei';
 import * as THREE from 'three';
-import { getCityLayout, ROAD_WIDTH, CITY_BOUNDS } from '../utils/citySystem';
+import { getCityLayout } from '../utils/citySystem';
 import { landmarks } from '../data/portfolio';
 
 // Reusable scratch objects so per-frame instancing never allocates.
@@ -11,11 +11,14 @@ const _p = new THREE.Vector3();
 const _q = new THREE.Quaternion();
 const _s = new THREE.Vector3();
 const _c = new THREE.Color();
+const _axisY = new THREE.Vector3(0, 1, 0);
 
-function setInstance(mesh, index, x, y, z, sx, sy, sz, color) {
+function setInstance(mesh, index, x, y, z, sx, sy, sz, color, rotY = 0) {
   _p.set(x, y, z);
   _s.set(sx, sy, sz);
-  _m.compose(_p, _q.identity(), _s);
+  if (rotY) _q.setFromAxisAngle(_axisY, rotY);
+  else _q.identity();
+  _m.compose(_p, _q, _s);
   mesh.setMatrixAt(index, _m);
   if (color) {
     mesh.setColorAt(index, _c.set(color));
@@ -27,7 +30,7 @@ function InstancedBuildings({ buildings }) {
   useEffect(() => {
     const mesh = ref.current;
     if (!mesh) return;
-    buildings.forEach((b, i) => setInstance(mesh, i, b.x, b.h / 2, b.z, b.w, b.h, b.d, b.color));
+    buildings.forEach((b, i) => setInstance(mesh, i, b.x, b.h / 2, b.z, b.w, b.h, b.d, b.color, b.rot));
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   }, [buildings]);
@@ -69,6 +72,23 @@ function InstancedTrees({ trees }) {
   );
 }
 
+function InstancedParks({ parks }) {
+  const ref = useRef();
+  useEffect(() => {
+    const mesh = ref.current;
+    if (!mesh) return;
+    parks.forEach((p, i) => setInstance(mesh, i, p.x, 0.14, p.z, p.size, 0.08, p.size, '#4faa4d', p.rot));
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  }, [parks]);
+  return (
+    <instancedMesh ref={ref} args={[undefined, undefined, Math.max(1, parks.length)]} frustumCulled={false}>
+      <boxGeometry args={[1, 1, 1]} />
+      <meshStandardMaterial roughness={1} />
+    </instancedMesh>
+  );
+}
+
 function InstancedMountains({ mountains }) {
   const bodyRef = useRef();
   const capRef = useRef();
@@ -77,8 +97,8 @@ function InstancedMountains({ mountains }) {
     const cap = capRef.current;
     if (!body || !cap) return;
     mountains.forEach((m, i) => {
-      setInstance(body, i, m.x, m.height / 2 - 2, m.z, m.radius, m.height, m.radius, '#5a6b52');
-      setInstance(cap, i, m.x, m.height * 0.82, m.z, m.radius * 0.32, m.height * 0.24, m.radius * 0.32, '#eef6ff');
+      setInstance(body, i, m.x, m.height / 2 - 3, m.z, m.radius, m.height, m.radius, '#5a6b52');
+      setInstance(cap, i, m.x, m.height * 0.82 - 3, m.z, m.radius * 0.32, m.height * 0.24, m.radius * 0.32, '#eef6ff');
     });
     body.instanceMatrix.needsUpdate = true;
     cap.instanceMatrix.needsUpdate = true;
@@ -99,16 +119,6 @@ function InstancedMountains({ mountains }) {
   );
 }
 
-// Axis-aligned roads: horizontal uses (length,width), vertical swaps to (width,length).
-function roadScale(road, axis) {
-  const horizontal = road.rotation === 0;
-  const long = road.length;
-  const wide = road.width;
-  if (axis === 'asphalt') return horizontal ? [long, wide] : [wide, long];
-  if (axis === 'sidewalk') return horizontal ? [long + 2, wide + 2.4] : [wide + 2.4, long + 2];
-  return horizontal ? [long * 0.98, 0.5] : [0.5, long * 0.98];
-}
-
 function InstancedRoads({ roads }) {
   const asphaltRef = useRef();
   const walkRef = useRef();
@@ -119,12 +129,9 @@ function InstancedRoads({ roads }) {
     const line = lineRef.current;
     if (!asphalt || !walk || !line) return;
     roads.forEach((road, i) => {
-      const [aw, ad] = roadScale(road, 'asphalt');
-      const [sw, sd] = roadScale(road, 'sidewalk');
-      const [lw, ld] = roadScale(road, 'line');
-      setInstance(walk, i, road.x, 0.012, road.z, sw, 1, sd, '#8d99a6');
-      setInstance(asphalt, i, road.x, 0.03, road.z, aw, 1, ad, '#2b333d');
-      setInstance(line, i, road.x, 0.05, road.z, lw, 1, ld, '#ffd56b');
+      setInstance(walk, i, road.x, 0.13, road.z, road.length + 2, 0.06, road.width + 2.4, '#8d99a6', road.rot);
+      setInstance(asphalt, i, road.x, 0.16, road.z, road.length, 0.06, road.width, '#2b333d', road.rot);
+      setInstance(line, i, road.x, 0.2, road.z, road.length * 0.98, 0.04, 0.5, '#ffd56b', road.rot);
     });
     [asphalt, walk, line].forEach((mesh) => {
       mesh.instanceMatrix.needsUpdate = true;
@@ -134,25 +141,66 @@ function InstancedRoads({ roads }) {
   return (
     <>
       <instancedMesh ref={walkRef} args={[undefined, undefined, roads.length]} frustumCulled={false}>
-        <boxGeometry args={[1, 0.02, 1]} />
+        <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial roughness={0.95} />
       </instancedMesh>
       <instancedMesh ref={asphaltRef} args={[undefined, undefined, roads.length]} frustumCulled={false}>
-        <boxGeometry args={[1, 0.02, 1]} />
+        <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial roughness={0.9} />
       </instancedMesh>
       <instancedMesh ref={lineRef} args={[undefined, undefined, roads.length]} frustumCulled={false}>
-        <boxGeometry args={[1, 0.02, 1]} />
+        <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial emissive="#ffcf4d" emissiveIntensity={0.25} roughness={0.8} />
       </instancedMesh>
     </>
   );
 }
 
-function CityWater({ water }) {
+// Extruded island landmasses: grass/dirt top at y=0.1 with a sandy beach rim
+// and a cliff dropping into the ocean.
+function IslandLand({ islands }) {
+  const geometries = useMemo(
+    () =>
+      islands.flatMap((island) => {
+        const make = (points, depth, y) => {
+          const shape = new THREE.Shape();
+          shape.moveTo(points[0].x, points[0].z);
+          for (let i = 1; i < points.length; i += 1) shape.lineTo(points[i].x, points[i].z);
+          shape.closePath();
+          const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false });
+          geo.rotateX(Math.PI / 2); // extrusion now goes downward from y=0
+          geo.translate(0, y, 0);
+          return geo;
+        };
+        return [
+          { geo: make(island.shore, 6, 0.05), color: '#d9c48a', key: `beach-${island.id}` },
+          { geo: make(island.polygon, 6, 0.1), color: '#4a5d43', key: `land-${island.id}` },
+        ];
+      }),
+    [islands]
+  );
+  useEffect(
+    () => () => {
+      geometries.forEach((g) => g.geo.dispose());
+    },
+    [geometries]
+  );
+  return (
+    <>
+      {geometries.map((g) => (
+        <mesh key={g.key} geometry={g.geo}>
+          <meshStandardMaterial color={g.color} roughness={1} flatShading />
+        </mesh>
+      ))}
+    </>
+  );
+}
+
+// The open ocean surrounding every island.
+function Ocean({ size }) {
   const matRef = useRef();
   const uniforms = useMemo(
-    () => ({ uTime: { value: 0 }, uColor: { value: new THREE.Color('#2aa7ff') } }),
+    () => ({ uTime: { value: 0 }, uColor: { value: new THREE.Color('#1d6fb8') } }),
     []
   );
   useFrame((state) => {
@@ -164,7 +212,7 @@ function CityWater({ water }) {
     void main() {
       vUv = uv;
       vec3 p = position;
-      p.z += sin((p.x + uTime) * 0.35) * 0.06 + cos((p.y + uTime * 0.8) * 0.3) * 0.05;
+      p.z += sin((p.x + uTime * 1.4) * 0.12) * 0.35 + cos((p.y + uTime) * 0.1) * 0.3;
       gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
     }
   `;
@@ -173,22 +221,55 @@ function CityWater({ water }) {
     uniform float uTime;
     varying vec2 vUv;
     void main() {
-      vec3 base = mix(vec3(0.02,0.10,0.20), uColor, 0.6);
-      float glint = 0.25 + 0.5 * pow(abs(sin(uTime * 1.1 + vUv.x * 6.0)), 8.0);
-      vec3 col = mix(base, vec3(0.8,0.95,1.0), glint * 0.2);
-      gl_FragColor = vec4(col, 0.9);
+      vec3 base = mix(vec3(0.02,0.10,0.22), uColor, 0.62);
+      float glint = 0.25 + 0.5 * pow(abs(sin(uTime * 0.9 + vUv.x * 90.0 + vUv.y * 40.0)), 8.0);
+      vec3 col = mix(base, vec3(0.8,0.95,1.0), glint * 0.18);
+      gl_FragColor = vec4(col, 0.94);
     }
   `;
   return (
+    <mesh position={[0, -0.35, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <planeGeometry args={[size, size, 96, 96]} />
+      <shaderMaterial ref={matRef} uniforms={uniforms} vertexShader={vertexShader} fragmentShader={fragmentShader} transparent />
+    </mesh>
+  );
+}
+
+// Wooden piers with a moored boat at every island dock.
+function Docks({ docks }) {
+  return (
     <>
-      <mesh position={[0, 0.06, water.river.z]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[water.river.length, water.river.width, 24, 4]} />
-        <shaderMaterial ref={matRef} uniforms={uniforms} vertexShader={vertexShader} fragmentShader={fragmentShader} transparent />
-      </mesh>
-      <mesh position={[water.lake.x, 0.06, water.lake.z]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[water.lake.w, water.lake.d, 16, 16]} />
-        <shaderMaterial uniforms={uniforms} vertexShader={vertexShader} fragmentShader={fragmentShader} transparent />
-      </mesh>
+      {docks.map((dock, i) => (
+        <group key={`dock-${i}`} position={[dock.x, 0, dock.z]} rotation={[0, dock.rot, 0]}>
+          <mesh position={[0, 0.25, 0]}>
+            <boxGeometry args={[dock.length, 0.4, 5]} />
+            <meshStandardMaterial color="#8a5a2b" roughness={0.9} />
+          </mesh>
+          {[-dock.length * 0.35, 0, dock.length * 0.35].map((px, j) => (
+            <group key={`pilings-${j}`}>
+              <mesh position={[px, -0.8, 2]}>
+                <cylinderGeometry args={[0.3, 0.35, 2.6, 6]} />
+                <meshStandardMaterial color="#5d3d1c" roughness={1} />
+              </mesh>
+              <mesh position={[px, -0.8, -2]}>
+                <cylinderGeometry args={[0.3, 0.35, 2.6, 6]} />
+                <meshStandardMaterial color="#5d3d1c" roughness={1} />
+              </mesh>
+            </group>
+          ))}
+          {/* moored boat at the seaward end */}
+          <group position={[dock.length * 0.42, 0.05, 4.2]} rotation={[0, 0.4, 0]}>
+            <mesh position={[0, 0.2, 0]}>
+              <boxGeometry args={[2.4, 0.9, 6]} />
+              <meshStandardMaterial color="#c0392b" roughness={0.6} />
+            </mesh>
+            <mesh position={[0, 0.95, -0.6]}>
+              <boxGeometry args={[1.6, 0.9, 2]} />
+              <meshStandardMaterial color="#ecf0f1" roughness={0.5} />
+            </mesh>
+          </group>
+        </group>
+      ))}
     </>
   );
 }
@@ -216,7 +297,7 @@ function Waterfalls({ waterfalls }) {
 
 // One instanced mesh for the whole crowd; matrices updated per frame from a
 // precomputed wander path so streets stay busy without React re-renders.
-function RoamingCitizens({ roads, count = 300 }) {
+function RoamingCitizens({ roads, count = 340 }) {
   const ref = useRef();
   const agents = useMemo(() => {
     const list = [];
@@ -227,12 +308,15 @@ function RoamingCitizens({ roads, count = 300 }) {
     };
     for (let i = 0; i < count; i += 1) {
       const road = roads[Math.floor(rnd() * roads.length)];
-      const horizontal = road.rotation === 0;
       const along = (rnd() - 0.5) * road.length * 0.9;
       const across = (rnd() - 0.5) * road.width * 0.8;
+      const dirX = Math.cos(road.rot);
+      const dirZ = -Math.sin(road.rot);
+      const perpX = Math.sin(road.rot);
+      const perpZ = Math.cos(road.rot);
       list.push({
-        x: horizontal ? along : road.x + across,
-        z: horizontal ? road.z + across : along,
+        x: road.x + dirX * along + perpX * across,
+        z: road.z + dirZ * along + perpZ * across,
         radius: 1.5 + rnd() * 4,
         speed: 0.25 + rnd() * 0.5,
         phase: rnd() * Math.PI * 2,
@@ -245,7 +329,7 @@ function RoamingCitizens({ roads, count = 300 }) {
   useEffect(() => {
     const mesh = ref.current;
     if (!mesh) return;
-    agents.forEach((a, i) => setInstance(mesh, i, a.x, 0.6, a.z, 1, 1, 1, a.color));
+    agents.forEach((a, i) => setInstance(mesh, i, a.x, 0.7, a.z, 1, 1, 1, a.color));
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   }, [agents]);
@@ -259,7 +343,7 @@ function RoamingCitizens({ roads, count = 300 }) {
       const ang = t * a.speed + a.phase;
       const x = a.x + Math.cos(ang) * a.radius;
       const z = a.z + Math.sin(ang * 0.85) * a.radius;
-      const y = 0.6 + Math.abs(Math.sin(t * 4 + a.phase)) * 0.06;
+      const y = 0.7 + Math.abs(Math.sin(t * 4 + a.phase)) * 0.06;
       setInstance(mesh, i, x, y, z, 1, 1, 1, null);
     }
     mesh.instanceMatrix.needsUpdate = true;
@@ -288,7 +372,7 @@ function LandmarkBuildings({ slots, discovered, onDiscover, playerPosRef }) {
       if (!slot) continue;
       const dx = slot.x - p.x;
       const dz = slot.z - p.z;
-      if (dx * dx + dz * dz < 49) {
+      if (dx * dx + dz * dz < 64) {
         onDiscover(landmark.id);
       }
     }
@@ -313,6 +397,9 @@ function LandmarkBuildings({ slots, discovered, onDiscover, playerPosRef }) {
             <Text position={[0, 37, 0]} fontSize={2.4} color="#ffffff" anchorX="center" anchorY="middle" outlineWidth={0.12} outlineColor="#000000">
               {landmark.title}
             </Text>
+            <Text position={[0, 33.5, 0]} fontSize={1.3} color="#ffe9b0" anchorX="center" anchorY="middle" outlineWidth={0.08} outlineColor="#000000">
+              {slot.islandName}
+            </Text>
           </group>
         );
       })}
@@ -322,40 +409,19 @@ function LandmarkBuildings({ slots, discovered, onDiscover, playerPosRef }) {
 
 export default function CityWorld({ discovered, onDiscover, playerPosRef }) {
   const layout = useMemo(() => getCityLayout(), []);
-  const span = CITY_BOUNDS.max - CITY_BOUNDS.min + 80;
 
   return (
     <group>
-      {/* ground */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
-        <planeGeometry args={[span, span]} />
-        <meshStandardMaterial color="#39443a" roughness={1} />
-      </mesh>
-
-      {/* park lawns */}
-      {layout.parks.map((park, i) => (
-        <mesh key={`park-${i}`} rotation={[-Math.PI / 2, 0, 0]} position={[park.x, 0.02, park.z]}>
-          <planeGeometry args={[park.size, park.size]} />
-          <meshStandardMaterial color="#4faa4d" roughness={1} />
-        </mesh>
-      ))}
-
+      <Ocean size={layout.ocean.size} />
+      <IslandLand islands={layout.islands} />
+      <InstancedParks parks={layout.parks} />
       <InstancedRoads roads={layout.roads} />
-      <CityWater water={layout.water} />
-
-      {/* bridges over the river */}
-      {layout.bridges.map((b, i) => (
-        <mesh key={`bridge-${i}`} position={[b.x, 0.35, b.z]}>
-          <boxGeometry args={[ROAD_WIDTH + 2, 0.5, layout.water.river.width + 4]} />
-          <meshStandardMaterial color="#7f5a3a" roughness={0.85} />
-        </mesh>
-      ))}
-
+      <Docks docks={layout.docks} />
       <InstancedBuildings buildings={layout.buildings} />
       <InstancedTrees trees={layout.trees} />
       <InstancedMountains mountains={layout.mountains} />
       <Waterfalls waterfalls={layout.waterfalls} />
-      <RoamingCitizens roads={layout.roads} count={300} />
+      <RoamingCitizens roads={layout.roads} count={340} />
       <LandmarkBuildings slots={layout.landmarkSlots} discovered={discovered} onDiscover={onDiscover} playerPosRef={playerPosRef} />
     </group>
   );
