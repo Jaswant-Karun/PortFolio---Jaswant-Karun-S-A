@@ -17,7 +17,7 @@ export default function LoadingScreen({ progress = 0, stage = 'Initializing Engi
           <div className="loading-bar">
             <div className="loading-fill" style={{ width: `${clamped}%` }} />
           </div>
-          <div className="loading-footnote">Cloud Quest saves your progress automatically.</div>
+          <div className="loading-footnote">AWS Quest saves your progress automatically.</div>
         </div>
       </div>
     </section>

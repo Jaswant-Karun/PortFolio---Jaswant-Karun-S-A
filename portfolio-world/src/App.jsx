@@ -179,12 +179,12 @@ export default function App() {
 
   const loadingStage =
     loadingProgress < 30
-      ? 'Initializing Engine'
+      ? 'Provisioning Instance'
       : loadingProgress < 65
-        ? 'Syncing Scene Data'
+        ? 'Syncing Cloud Data'
         : loadingProgress < 90
           ? 'Calibrating Mission Grid'
-          : 'Launching Quest World';
+          : 'Launching AWS Quest';
 
   return (
     <QuestProvider>
@@ -199,11 +199,11 @@ export default function App() {
       ) : isReady && entryMode === 'professional' ? (
         <section className="professional-shell">
           <div className="professional-card">
-            <div className="professional-tag">Professional Portfolio</div>
-            <h1>Blank portfolio view</h1>
+            <div className="professional-tag">AWS Quest · Professional</div>
+            <h1>Professional portfolio view</h1>
             <p>
-              This mode stays empty on purpose. Use it for a clean professional entry, or switch to
-              Start Game to open the city world.
+              This mode stays clean on purpose for companies and hiring teams. Switch to
+              Start Game to explore the full AWS Quest city world.
             </p>
             <div className="professional-actions">
               <button type="button" className="landing-primary" onClick={() => handleChooseMode('student')}>

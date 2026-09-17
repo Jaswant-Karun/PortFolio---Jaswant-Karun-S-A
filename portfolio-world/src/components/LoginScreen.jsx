@@ -118,10 +118,13 @@ export default function LoginScreen({ onEnter }) {
 
       <div className="auth-shell">
         <header className="auth-header">
-          <div className="auth-brand-mark" aria-hidden="true">
-            <span />
-            <span />
-            <span />
+          <div className="auth-brand">
+            <div className="auth-brand-mark" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </div>
+            <span className="auth-brand-word">aws<em>quest</em></span>
           </div>
           <button type="button" className={`auth-outline ${isPilotMode ? 'is-active' : ''}`} onClick={handleTogglePilotMode}>
             Pilot Mode
@@ -129,10 +132,10 @@ export default function LoginScreen({ onEnter }) {
         </header>
 
         <div className="auth-card">
-          <div className="auth-chip">Quest Access</div>
-          <h1>LOGIN PORTAL</h1>
+          <div className="auth-chip">AWS Quest Access</div>
+          <h1>AWS QUEST PORTAL</h1>
           <p className="auth-subtitle">
-            Enter the control deck and launch your portfolio mission.
+            Sign in to the AWS Quest control deck and launch your portfolio mission.
           </p>
 
           <div className="auth-status-strip">
@@ -170,7 +173,7 @@ export default function LoginScreen({ onEnter }) {
             </div>
 
             <button type="submit" className="auth-primary">
-              Launch Login
+              Launch AWS Quest
             </button>
           </form>
 
