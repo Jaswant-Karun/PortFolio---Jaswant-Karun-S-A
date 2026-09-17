@@ -1,4 +1,4 @@
-import React, { useRef, useMemo, useState, useEffect } from 'react';
+import React, { useRef, useMemo, useState, useEffect, useCallback } from 'react';
 import { Canvas, useThree, useFrame } from '@react-three/fiber';
 import { Grid, Text } from '@react-three/drei';
 
@@ -25,25 +25,26 @@ import MainWorld from '../scenes/MainWorld';
 import LavaZone from '../scenes/LavaZone';
 import WaterfallArea from '../scenes/WaterfallArea';
 
-function CameraController({ playerPos, cameraMode }) {
+const _camTarget = new THREE.Vector3();
+const _camLook = new THREE.Vector3();
+
+function CameraController({ playerPosRef, cameraMode }) {
   const { camera } = useThree();
-  const targetPos = useMemo(() => calculateCameraPosition(playerPos, cameraMode), [playerPos, cameraMode]);
 
   useFrame(() => {
-    if (camera) {
-      const wideMode = cameraMode === 'drone' || cameraMode === 'airplane';
-      const nextFov = wideMode ? 82 : cameraMode === 'player' ? 62 : 54;
-      if (camera.fov !== nextFov) {
-        camera.fov = nextFov;
-        camera.updateProjectionMatrix();
-      }
-      camera.position.lerp(
-        new THREE.Vector3(targetPos.x, targetPos.y, targetPos.z),
-        0.08
-      );
-      const lookAt = new THREE.Vector3(playerPos.x, playerPos.y + 0.6, playerPos.z);
-      camera.lookAt(lookAt);
+    if (!camera) return;
+    const playerPos = playerPosRef.current;
+    const targetPos = calculateCameraPosition(playerPos, cameraMode);
+    const wideMode = cameraMode === 'drone' || cameraMode === 'airplane';
+    const nextFov = wideMode ? 82 : cameraMode === 'player' ? 62 : 54;
+    if (camera.fov !== nextFov) {
+      camera.fov = nextFov;
+      camera.updateProjectionMatrix();
     }
+    _camTarget.set(targetPos.x, targetPos.y, targetPos.z);
+    camera.position.lerp(_camTarget, 0.08);
+    _camLook.set(playerPos.x, playerPos.y + 0.6, playerPos.z);
+    camera.lookAt(_camLook);
   });
 
   return null;
@@ -279,15 +280,15 @@ function ProfessionalDistrict({ island, halfWidth = 20, halfHeight = 18 }) {
 const Tree = React.memo(function Tree({ position = [0, 0, 0], height = 2.4, leafColor = '#7df2a4' }) {
   return (
     <group position={position}>
-      <mesh position={[0, height / 2, 0]} castShadow>
+      <mesh position={[0, height / 2, 0]}>
         <cylinderGeometry args={[0.14, 0.22, height, 6]} />
         <meshStandardMaterial color="#6b4a2b" roughness={1} />
       </mesh>
-      <mesh position={[0, height + 0.55, 0]} castShadow>
+      <mesh position={[0, height + 0.55, 0]}>
         <sphereGeometry args={[0.72, 10, 10]} />
         <meshStandardMaterial color={leafColor} emissive={leafColor} emissiveIntensity={0.16} roughness={0.9} />
       </mesh>
-      <mesh position={[0.28, height + 0.35, 0.18]} castShadow>
+      <mesh position={[0.28, height + 0.35, 0.18]}>
         <sphereGeometry args={[0.44, 10, 10]} />
         <meshStandardMaterial color={leafColor} emissive={leafColor} emissiveIntensity={0.1} roughness={0.92} />
       </mesh>
@@ -321,10 +322,8 @@ const TrafficLight = React.memo(function TrafficLight({ position = [0, 0, 0], ro
   );
 });
 
-function WorldContent({ playerPos, onSelectDistrict, onPlayerMove, cameraMode, lowDetail = false }) {
-  const { camera } = useThree();
+const WorldContent = React.memo(function WorldContent({ lowDetail = false }) {
   const islands = useMemo(() => getIslandsList(), []);
-  const buildingDistanceThreshold = lowDetail ? 80 : 200;
 
   // Generate per-island content (buildings, roads, citizens, traffic, special features)
   const islandContents = useMemo(() => {
@@ -340,8 +339,8 @@ function WorldContent({ playerPos, onSelectDistrict, onPlayerMove, cameraMode, l
 
       const urbanIsland = island.type === 'city' || island.type === 'tech-city' || island.type === 'tech' || island.type === 'tower';
       // reduce complexity when lowDetail requested
-      const cols = lowDetail ? Math.max(6, Math.floor((urbanIsland ? 12 : 6) * 0.5)) : (urbanIsland ? 16 + Math.floor(rand(1) * 8) : 8 + Math.floor(rand(1) * 5));
-      const rows = lowDetail ? Math.max(5, Math.floor((urbanIsland ? 12 : 6) * 0.5)) : (urbanIsland ? 15 + Math.floor(rand(2) * 8) : 7 + Math.floor(rand(2) * 5));
+      const cols = lowDetail ? Math.max(4, Math.floor((urbanIsland ? 8 : 5) * 0.5)) : (urbanIsland ? 10 + Math.floor(rand(1) * 4) : 6 + Math.floor(rand(1) * 3));
+      const rows = lowDetail ? Math.max(4, Math.floor((urbanIsland ? 8 : 5) * 0.5)) : (urbanIsland ? 9 + Math.floor(rand(2) * 4) : 5 + Math.floor(rand(2) * 3));
       const cell = Math.max(3.8, Math.floor((island.radius * (urbanIsland ? 1.08 : 0.95)) / Math.max(cols, rows)));
       const halfW = (cols - 1) * cell * 0.5;
       const halfH = (rows - 1) * cell * 0.5;
@@ -369,11 +368,11 @@ function WorldContent({ playerPos, onSelectDistrict, onPlayerMove, cameraMode, l
         bridges.push({ x: 0, z: -halfH - 15, length: cols * cell * 0.85 + 10, height: 5 });
         
         // Add many more lamp posts throughout the city
-        for (let l = 0; l < cols; l++) {
+        for (let l = 0; l < cols; l += 2) {
           lamps.push({ x: -halfW + l * cell, z: -halfH * 0.6 });
           lamps.push({ x: -halfW + l * cell, z: halfH * 0.6 });
         }
-        for (let l = 0; l < rows; l++) {
+        for (let l = 0; l < rows; l += 2) {
           lamps.push({ x: -halfW * 0.6, z: -halfH + l * cell });
           lamps.push({ x: halfW * 0.6, z: -halfH + l * cell });
         }
@@ -389,7 +388,7 @@ function WorldContent({ playerPos, onSelectDistrict, onPlayerMove, cameraMode, l
         }
       }
 
-      const citizenCountBase = island.type === 'city' || island.type === 'tech-city' || island.type === 'tech' ? 80 + Math.floor(rand(idx + 4) * 60) : 35 + Math.floor(rand(idx + 4) * 40);
+      const citizenCountBase = island.type === 'city' || island.type === 'tech-city' || island.type === 'tech' ? 26 + Math.floor(rand(idx + 4) * 18) : 12 + Math.floor(rand(idx + 4) * 12);
       const citizenCount = lowDetail ? Math.max(6, Math.floor(citizenCountBase * 0.18)) : citizenCountBase;
       for (let i = 0; i < citizenCount; i++) {
         const cx = (rand(i + 2) - 0.5) * cols * cell * 0.95;
@@ -421,7 +420,7 @@ function WorldContent({ playerPos, onSelectDistrict, onPlayerMove, cameraMode, l
         }
       }
 
-      const trafficCountBase = urbanIsland ? 18 + Math.floor(rand(idx + 9) * 14) : 6 + Math.floor(rand(idx + 9) * 8);
+      const trafficCountBase = urbanIsland ? 8 + Math.floor(rand(idx + 9) * 6) : 3 + Math.floor(rand(idx + 9) * 4);
       const trafficCount = lowDetail ? Math.max(3, Math.floor(trafficCountBase * 0.25)) : trafficCountBase;
       for (let t = 0; t < trafficCount; t++) {
         traffic.push({ lane: t % 2 === 0 ? 'horizontal' : 'vertical', x: (rand(t) - 0.5) * cols * cell * 0.85, z: (rand(t + 1) - 0.5) * rows * cell * 0.85, type: t % 3 === 0 ? 'bike' : t % 3 === 1 ? 'car' : 'hover', speed: 5 + Math.floor(rand(t + 5) * 6) });
@@ -450,23 +449,18 @@ function WorldContent({ playerPos, onSelectDistrict, onPlayerMove, cameraMode, l
         return (
           <Island key={island.id} island={island} islandContent={null}>
             <group>
-              {content.buildings.map((b, idx) => {
-                  const buildingPos = new THREE.Vector3(b.x, 0, b.z);
-                  const distance = camera.position.distanceTo(buildingPos);
-                  if (distance > buildingDistanceThreshold) return null;
-                  return (
-                    <group key={`b-${island.id}-${idx}`} position={[b.x, 0.04, b.z]}>
-                      <BuildingWithWindows
-                        position={[0, b.h / 2, 0]}
-                        width={b.w}
-                        height={b.h}
-                        depth={b.d}
-                        color={b.color}
-                        index={idx}
-                      />
-                    </group>
-                  );
-                })}
+              {content.buildings.map((b, idx) => (
+                  <group key={`b-${island.id}-${idx}`} position={[b.x, 0.04, b.z]}>
+                    <BuildingWithWindows
+                      position={[0, b.h / 2, 0]}
+                      width={b.w}
+                      height={b.h}
+                      depth={b.d}
+                      color={b.color}
+                      index={idx}
+                    />
+                  </group>
+                ))}
 
               {content.bridges.map((bridge, idx) => (
                 <group key={`bridge-${island.id}-${idx}`} position={[bridge.x, 0.6, bridge.z]}>
@@ -494,36 +488,20 @@ function WorldContent({ playerPos, onSelectDistrict, onPlayerMove, cameraMode, l
 
             <ProfessionalDistrict island={island} halfWidth={island.radius * 0.8} halfHeight={island.radius * 0.72} />
 
-            {content.citizens.map((c) => {
-              const citizenPos = new THREE.Vector3(c.x, 0, c.z);
-              if (camera.position.distanceTo(citizenPos) > buildingDistanceThreshold) return null;
-              return (
-                <Float key={`cit-${c.id}`} speed={0.6} rotationIntensity={0.3} floatIntensity={0.15}>
-                  <mesh position={[c.x, 0.5, c.z]} castShadow>
-                    <cylinderGeometry args={[0.14, 0.2, 0.9, 8]} />
-                    <meshStandardMaterial color={c.color} roughness={0.9} />
-                  </mesh>
-                </Float>
-              );
-            })}
+            {content.citizens.map((c) => (
+              <mesh key={`cit-${c.id}`} position={[c.x, 0.5, c.z]}>
+                <cylinderGeometry args={[0.14, 0.2, 0.9, 8]} />
+                <meshStandardMaterial color={c.color} roughness={0.9} />
+              </mesh>
+            ))}
 
-            {content.trees?.map((tree, ti) => {
-              const treePos = new THREE.Vector3(tree.x, 0, tree.z);
-              if (camera.position.distanceTo(treePos) > buildingDistanceThreshold) return null;
-              return (
-                <Tree key={`tree-${island.id}-${ti}`} position={[tree.x, 0.04, tree.z]} height={tree.height} leafColor={tree.leafColor} />
-              );
-            })}
+            {content.trees?.map((tree, ti) => (
+              <Tree key={`tree-${island.id}-${ti}`} position={[tree.x, 0.04, tree.z]} height={tree.height} leafColor={tree.leafColor} />
+            ))}
 
-            {content.traffic.map((t, ti) => {
-              const trafficPos = new THREE.Vector3(t.x, 0, t.z);
-              if (camera.position.distanceTo(trafficPos) > buildingDistanceThreshold) return null;
-              return (
-                <group key={`tm-${island.id}-${ti}`}>
-                  <TrafficMover config={t} index={ti} />
-                </group>
-              );
-            })}
+            {content.traffic.map((t, ti) => (
+              <TrafficMover key={`tm-${island.id}-${ti}`} config={t} index={ti} />
+            ))}
 
               {content.lights?.map((light, idx) => (
                 <TrafficLight
@@ -624,14 +602,30 @@ function WorldContent({ playerPos, onSelectDistrict, onPlayerMove, cameraMode, l
       <OceanFishSchool />
     </>
   );
-}
+});
 
 function SceneContainer({ onSelectDistrict, onPlayerMove, onNpcTalk, avatarProps = {}, cameraMode: controlledCameraMode, onCameraModeChange, lowDetail = false }) {
-  const { camera } = useThree();
+  const playerPosRef = useRef({ x: 0, y: 2.4, z: 0 });
+  const lastEmit = useRef(0);
   const playerRef = useRef();
   const [playerPos, setPlayerPos] = useState({ x: 0, y: 2.4, z: 0 });
   const [cameraMode, setCameraMode] = useState('close');
   const activeCameraMode = controlledCameraMode ?? cameraMode;
+
+  // Update the mutable ref every frame (for the camera), but only push to React
+  // state ~10x/second so the heavy scene tree is not re-rendered every frame.
+  const handlePositionChange = useCallback((pos) => {
+    playerPosRef.current.x = pos.x;
+    playerPosRef.current.y = pos.y;
+    playerPosRef.current.z = pos.z;
+    const now = performance.now();
+    if (now - lastEmit.current >= 100) {
+      lastEmit.current = now;
+      const snapshot = { x: pos.x, y: pos.y, z: pos.z };
+      setPlayerPos(snapshot);
+      onPlayerMove?.(snapshot);
+    }
+  }, [onPlayerMove]);
 
   useEffect(() => {
     const handleKeyPress = (e) => {
@@ -659,32 +653,20 @@ function SceneContainer({ onSelectDistrict, onPlayerMove, onNpcTalk, avatarProps
       <ambientLight intensity={1.65} />
       <hemisphereLight skyColor="#98e6ff" groundColor="#223241" intensity={1.15} />
 
-      <directionalLight position={[100, 80, 60]} intensity={3.1} castShadow shadowMapSizeWidth={4096} shadowMapSizeHeight={4096} color="#fff7df" />
+      <directionalLight position={[100, 80, 60]} intensity={3.1} castShadow shadowMapSizeWidth={2048} shadowMapSizeHeight={2048} color="#fff7df" />
       <directionalLight position={[-80, 40, -80]} intensity={0.95} color="#ff8dc8" />
       <pointLight position={[0, 18, 0]} intensity={38} distance={120} color="#59d8ff" />
       <pointLight position={[-78, 14, 14]} intensity={26} distance={100} color="#7df2a4" />
       <pointLight position={[54, 12, 58]} intensity={24} distance={100} color="#ff9d2f" />
 
-      <CameraController playerPos={playerPos} cameraMode={activeCameraMode} />
+      <CameraController playerPosRef={playerPosRef} cameraMode={activeCameraMode} />
 
-      <WorldContent
-        playerPos={playerPos}
-        onSelectDistrict={onSelectDistrict}
-        onPlayerMove={(pos) => {
-          setPlayerPos(pos);
-          onPlayerMove?.(pos);
-        }}
-        cameraMode={activeCameraMode}
-        lowDetail={lowDetail}
-      />
+      <WorldContent lowDetail={lowDetail} />
 
       <PlayerController
         ref={playerRef}
         startPosition={[0, 6.2, 0]}
-        onPositionChange={(pos) => {
-          setPlayerPos(pos);
-          onPlayerMove?.(pos);
-        }}
+        onPositionChange={handlePositionChange}
         onNpcTalk={onNpcTalk}
         avatarProps={avatarProps}
       />
@@ -704,7 +686,7 @@ function SceneContainer({ onSelectDistrict, onPlayerMove, onNpcTalk, avatarProps
 export default function WorldSceneIslands({ lowDetail = false, ...props }) {
   return (
     <Canvas
-      shadows={lowDetail ? false : 'variance'}
+      shadows={lowDetail ? false : true}
       dpr={lowDetail ? 1 : [1, 1.5]}
       camera={{ position: [0, 20, 30], fov: lowDetail ? 55 : 65 }}
       performance={{ min: lowDetail ? 0.25 : 0.5 }}
