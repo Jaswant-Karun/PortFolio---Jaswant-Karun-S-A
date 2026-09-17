@@ -243,6 +243,9 @@ export default function App() {
             onPlayerMove={(pos) => setPlayerPos({ x: pos.x, z: pos.z })}
             discovered={discovered}
             onDiscover={handleDiscover}
+            cameraMode={cameraMode}
+            onSetCameraMode={handleCameraModeChange}
+            mounted={playerMounted}
           />
           <div className="overlay">
             <div className="postprocess">

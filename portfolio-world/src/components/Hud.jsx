@@ -37,8 +37,8 @@ export default function Hud({ activeQuest, onSelectQuest, onResetView, heroName,
           <button type="button" className="ghost-button" onClick={onOpenCustomizer} title="Customize">
             Customize
           </button>
-          <button type="button" className="ghost-button" onClick={onToggleVehicle} title="Toggle Vehicle">
-            {isMounted ? 'Dismount' : 'Mount'}
+          <button type="button" className="ghost-button" onClick={onToggleVehicle} title="Ride a boat across the islands">
+            {isMounted ? 'Leave Boat' : 'Ride Boat'}
           </button>
           <button type="button" className="ghost-button" onClick={onResetView}>
             Recenter
@@ -87,10 +87,11 @@ export default function Hud({ activeQuest, onSelectQuest, onResetView, heroName,
         <aside className="hud-panel controls-panel">
           <div className="panel-title">Controls</div>
           <ul className="controls-list">
-            <li>W/A/S/D: Move</li>
-            <li>Mouse / Drag: Look</li>
-            <li>Two-finger pinch: Zoom</li>
-            <li>Space: Jump / Interact</li>
+            <li>W/A/S/D: Move · Shift: Sprint</li>
+            <li>Drag: Look around (360°) · Wheel: Zoom</li>
+            <li>V: Cycle Close / Player / Drone / Airplane view</li>
+            <li>Space: Jump</li>
+            <li>Ride Boat: sail between islands (fast on water)</li>
           </ul>
           <div className="controls-views">
             {VIEW_MODES.map((mode) => (
