@@ -135,6 +135,25 @@ canvas {
 
 .stats-panel { right: 18px; bottom: 18px; width: 320px; }
 
+.objectives-panel { left: 18px; bottom: 18px; width: 260px; }
+.objective-count {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #ffd479;
+  margin-bottom: 6px;
+}
+.objective-next {
+  font-size: 0.85rem;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.objective-hint {
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
 /* World map */
 .world-map {
   position: absolute;

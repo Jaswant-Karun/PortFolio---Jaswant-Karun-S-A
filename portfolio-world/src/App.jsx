@@ -5,7 +5,7 @@ import InfoPanel from './components/InfoPanel';
 import WorldSceneIslands from './components/WorldSceneIslands';
 import LoadingScreen from './ui/LoadingScreen';
 import LandingScreen from './components/LandingScreen';
-import { districts, questLog } from './data/portfolio';
+import { districts, questLog, landmarks } from './data/portfolio';
 import { QuestProvider } from './core/QuestManager';
 import MinimapIslands from './components/MinimapIslands';
 import CharacterCustomizer from './components/CharacterCustomizer';
@@ -41,7 +41,9 @@ export default function App() {
   const [activeQuestId, setActiveQuestId] = useState('about');
   const [selectedQuest, setSelectedQuest] = useState(questLog[0]);
   const [heroName] = useState('Jaswant Karun');
-  const [playerPos, setPlayerPos] = useState({ x: 0, z: 0 });
+  const [playerPos, setPlayerPos] = useState({ x: 0, z: 60 });
+  const [discovered, setDiscovered] = useState([]);
+  const [hintRevealed, setHintRevealed] = useState(false);
   const [showCustomizer, setShowCustomizer] = useState(false);
   const [avatarCustomization, setAvatarCustomization] = useState({ color: '#ffb04a', shirt: '#1f6fb9', scale: 1 });
   const [playerMounted, setPlayerMounted] = useState(false);
@@ -55,6 +57,24 @@ export default function App() {
     () => questLog.find((quest) => quest.id === activeQuestId) ?? questLog[0],
     [activeQuestId],
   );
+
+  const currentTarget = useMemo(
+    () => landmarks.find((landmark) => !discovered.includes(landmark.id)) ?? null,
+    [discovered],
+  );
+
+  function handleDiscover(id) {
+    setDiscovered((prev) => (prev.includes(id) ? prev : [...prev, id]));
+    setHintRevealed(false);
+    const landmark = landmarks.find((item) => item.id === id);
+    if (landmark) {
+      setSelectedQuest({ id: landmark.id, title: landmark.title, tag: 'Discovered', detail: landmark.hint });
+    }
+  }
+
+  function handleRevealHint() {
+    setHintRevealed(true);
+  }
 
   function handleSelectQuest(quest) {
     setActiveQuestId(quest.id);
@@ -220,18 +240,9 @@ export default function App() {
           <div className="sky-glow sky-glow-left" />
           <div className="sky-glow sky-glow-right" />
           <WorldSceneIslands
-            onSelectDistrict={handleSelectDistrict}
             onPlayerMove={(pos) => setPlayerPos({ x: pos.x, z: pos.z })}
-            onNpcTalk={setDialogue}
-            avatarProps={avatarCustomization}
-            mounted={playerMounted}
-            cameraMode={cameraMode}
-            onCameraModeChange={handleCameraModeChange}
-            fpsCapEnabled={gameSettings.fpsCap}
-            cameraShakeEnabled={gameSettings.cameraShake}
-            postProcessEnabled={!gameSettings.fpsCap}
-            petFootprintsEnabled={gameSettings.petFootprints}
-            lowDetail={fastEntryActive}
+            discovered={discovered}
+            onDiscover={handleDiscover}
           />
           <div className="overlay">
             <div className="postprocess">
@@ -250,6 +261,11 @@ export default function App() {
               onOpenCustomizer={() => setShowCustomizer(true)}
               onToggleVehicle={() => setPlayerMounted((v) => !v)}
               isMounted={playerMounted}
+              discovered={discovered}
+              currentHint={currentTarget?.hint}
+              currentTitle={currentTarget?.title}
+              onHint={handleRevealHint}
+              hintRevealed={hintRevealed}
             />
             {showCustomizer && (
               <CharacterCustomizer
@@ -260,7 +276,13 @@ export default function App() {
             )}
             {dialogue && <DialogBox speaker={dialogue.speaker} message={dialogue.message} detail={dialogue.detail} onClose={() => setDialogue(null)} />}
             <InfoPanel quest={selectedQuest} onClose={() => setSelectedQuest(null)} />
-             <MinimapIslands playerPos={playerPos} districts={districts} />
+             <MinimapIslands
+               playerPos={playerPos}
+               districts={districts}
+               discovered={discovered}
+               hintTargetId={currentTarget?.id}
+               hintRevealed={hintRevealed}
+             />
             <div className="mobile-hint">
               {entryMode === 'student'
                 ? 'Tap a quest node to explore the game portfolio.'

@@ -1,4 +1,12 @@
-import { projects, resume, skills } from '../data/portfolio';
+import { projects, resume, skills, achievements, leadership } from '../data/portfolio';
+
+function experienceFacts() {
+  const items = resume.sections.find((section) => section.id === 'experience')?.items ?? [];
+  return items.flatMap((item) => [
+    { title: `${item.role} · ${item.company}`, detail: `${item.start} - ${item.end}` },
+    ...(item.bullets ?? []).map((bullet) => ({ title: bullet, detail: '' })),
+  ]);
+}
 
 function getQuestFacts(quest) {
   if (!quest) return [];
@@ -11,16 +19,29 @@ function getQuestFacts(quest) {
     return skills.map((skill) => ({ title: skill.name, detail: skill.level }));
   }
 
-  if (quest.id === 'experience') {
-    const items = resume.sections.find((section) => section.id === 'experience')?.items ?? [];
-    return items.flatMap((item) => [
-      { title: `${item.role} · ${item.company}`, detail: `${item.start} - ${item.end}` },
-      ...(item.bullets ?? []).map((bullet) => ({ title: bullet, detail: '' })),
-    ]);
+  if (quest.id === 'experience' || quest.id === 'internships') {
+    return experienceFacts();
+  }
+
+  if (quest.id === 'education') {
+    const items = resume.sections.find((section) => section.id === 'education')?.items ?? [];
+    return items.map((item) => ({ title: item.school, detail: `${item.degree} · ${item.year}` }));
+  }
+
+  if (quest.id === 'achievements') {
+    return achievements.map((item) => ({ title: item.title, detail: item.detail }));
+  }
+
+  if (quest.id === 'leadership') {
+    return leadership.map((item) => ({ title: item.title, detail: item.detail }));
   }
 
   if (quest.id === 'contact') {
     return Object.entries(resume.contact).map(([key, value]) => ({ title: key, detail: value }));
+  }
+
+  if (quest.id === 'profile') {
+    return resume.highlights.map((highlight) => ({ title: 'Highlight', detail: highlight }));
   }
 
   return resume.highlights.map((highlight) => ({ title: 'Highlight', detail: highlight }));

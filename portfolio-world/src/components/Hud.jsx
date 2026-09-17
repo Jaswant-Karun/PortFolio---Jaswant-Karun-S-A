@@ -1,4 +1,4 @@
-import { questLog, stats } from '../data/portfolio';
+import { questLog, stats, landmarks } from '../data/portfolio';
 import { useQuest } from '../core/QuestManager';
 import { useState, useEffect } from 'react';
 
@@ -9,7 +9,7 @@ const VIEW_MODES = [
   { id: 'airplane', label: 'Airplane View' },
 ];
 
-export default function Hud({ activeQuest, onSelectQuest, onResetView, heroName, modeLabel, cameraMode, onSetCameraMode, onOpenCustomizer, onToggleVehicle, isMounted }) {
+export default function Hud({ activeQuest, onSelectQuest, onResetView, heroName, modeLabel, cameraMode, onSetCameraMode, onOpenCustomizer, onToggleVehicle, isMounted, discovered = [], currentHint, currentTitle, onHint, hintRevealed }) {
   const { isCompleted, xp, level, achievements, completedCount, getAll } = useQuest();
   const [showControls, setShowControls] = useState(false);
   const [showControlsTooltip, setShowControlsTooltip] = useState(false);
@@ -106,6 +106,25 @@ export default function Hud({ activeQuest, onSelectQuest, onResetView, heroName,
       )}
 
       {/* visited panel removed from default UI to keep scene clear */}
+
+      {/* Hidden-object quest objectives */}
+      <aside className="hud-panel objectives-panel">
+        <div className="panel-title">Hidden Portfolio Quest</div>
+        <div className="objective-count">
+          {discovered.length} / {landmarks.length} landmarks discovered
+        </div>
+        {currentTitle ? (
+          <>
+            <div className="objective-next">Next: {currentTitle}</div>
+            <div className="objective-hint">{currentHint}</div>
+            <button type="button" className="ghost-button" onClick={onHint}>
+              {hintRevealed ? 'Hint shown on map' : 'Reveal on map'}
+            </button>
+          </>
+        ) : (
+          <div className="objective-next">All landmarks discovered. Well done!</div>
+        )}
+      </aside>
 
       <aside className="hud-panel stats-panel">
         <div className="panel-title">Dashboard</div>
