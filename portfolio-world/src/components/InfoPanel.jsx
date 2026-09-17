@@ -1,7 +1,37 @@
+import { projects, resume, skills } from '../data/portfolio';
+
+function getQuestFacts(quest) {
+  if (!quest) return [];
+
+  if (quest.id === 'projects') {
+    return projects.map((project) => ({ title: project.title, detail: project.description }));
+  }
+
+  if (quest.id === 'skills') {
+    return skills.map((skill) => ({ title: skill.name, detail: skill.level }));
+  }
+
+  if (quest.id === 'experience') {
+    const items = resume.sections.find((section) => section.id === 'experience')?.items ?? [];
+    return items.flatMap((item) => [
+      { title: `${item.role} · ${item.company}`, detail: `${item.start} - ${item.end}` },
+      ...(item.bullets ?? []).map((bullet) => ({ title: bullet, detail: '' })),
+    ]);
+  }
+
+  if (quest.id === 'contact') {
+    return Object.entries(resume.contact).map(([key, value]) => ({ title: key, detail: value }));
+  }
+
+  return resume.highlights.map((highlight) => ({ title: 'Highlight', detail: highlight }));
+}
+
 export default function InfoPanel({ quest, onClose }) {
   if (!quest) {
     return null;
   }
+
+  const facts = getQuestFacts(quest);
 
   return (
     <section className="info-panel">
@@ -15,6 +45,16 @@ export default function InfoPanel({ quest, onClose }) {
         </button>
       </div>
       <p>{quest.detail}</p>
+      {facts.length > 0 && (
+        <div className="info-facts">
+          {facts.slice(0, 4).map((fact, index) => (
+            <article key={`${fact.title}-${index}`} className="fact-card">
+              <strong>{fact.title}</strong>
+              {fact.detail ? <span>{fact.detail}</span> : null}
+            </article>
+          ))}
+        </div>
+      )}
       <div className="info-actions">
         <button type="button" className="secondary-button" onClick={onClose}>
           Return to World

@@ -1,0 +1,11 @@
+{
+  "name": "portfolio-root",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "install": "npm --prefix portfolio-world install",
+    "dev": "npm --prefix portfolio-world run dev",
+    "build": "npm --prefix portfolio-world run build",
+    "preview": "npm --prefix portfolio-world run preview"
+  }
+}

@@ -1,51 +1,50 @@
-// High-level quest entries used by the world UI
+// High-level quest entries used by the world UI.
 export const questLog = [
   {
     id: 'about',
     title: 'About Me',
     tag: 'Origin Story',
-    summary: 'Interactive product engineer and designer.',
+    summary: 'Interactive systems, frontend, and cloud work.',
     detail:
-      'I design and build practical software experiences across frontend, cloud, and AI workflows. This portfolio frames my work as an explorable game world.',
+      'This portfolio presents Jaswant Karun S A as an explorable world built around practical software delivery, creative interfaces, and AI-assisted workflows.',
   },
   {
     id: 'skills',
     title: 'Skills Dock',
     tag: 'Loadout',
-    summary: 'Frontend, 3D, cloud, and AI tooling.',
+    summary: 'React, Three.js, cloud tooling, and AI helpers.',
     detail:
-      'Skills are organized so visitors can inspect toolsets, examples, and links to deeper writeups or code samples.',
+      'The skills dock groups the stack by how it supports the portfolio world, making the UI easier to scan and easier to expand with links or examples later.',
   },
   {
     id: 'projects',
     title: 'Project Museum',
-    tag: 'Artifacts',
-    summary: 'Selected projects and case studies.',
-    detail:
-      'Each project can surface a live demo, repo link, and short case description for context and impact metrics.',
+    tag: 'Showcase',
+    summary: 'Selected builds and case studies.',
+    detail: '',
   },
   {
     id: 'experience',
     title: 'Experience Tower',
     tag: 'Timeline',
-    summary: 'Professional experience and milestones.',
+    summary: 'Professional milestones and roles.',
     detail:
-      'Chronological roles, responsibilities, and achievements that map to the tower floors in the Resume Tower scene.',
+      'Experience is organized as a timeline so the tower scene can map each level to a role, responsibility set, or measurable outcome.',
   },
   {
     id: 'contact',
     title: 'Contact Portal',
     tag: 'Invite',
-    summary: 'Ways to reach out.',
+    summary: 'Ways to reach out once links are configured.',
     detail:
-      'Includes email, GitHub, LinkedIn, and a downloadable PDF resume link.',
+      'Connect this portal to your email, GitHub, LinkedIn, and resume PDF when the final assets are ready.',
   },
 ];
 
-// Lightweight top-level stats for HUDs and summary cards
+// Lightweight top-level stats for HUDs and summary cards.
 export const stats = [
-  { label: 'Projects', value: '—' },
-  { label: 'Experience', value: '—' },
+  { label: 'Projects', value: '1+' },
+  { label: 'Experience', value: '1+' },
   { label: 'Primary Stack', value: 'React / R3F / Vite' },
   { label: 'Mode', value: 'Interactive' },
 ];
@@ -57,14 +56,14 @@ export const districts = [
   { name: 'Contact Core', questId: 'contact', color: '#ff6ea8', x: -18, z: 18 },
 ];
 
-// Structured resume data (placeholder entries — replace with your real data)
+// Structured resume data used by the tower and resume panels.
 export const resume = {
-  name: 'Your Name',
-  title: 'Software Engineer — Interactive Systems',
+  name: 'Jaswant Karun S A',
+  title: 'Generative AI Practitioner',
   contact: {
-    email: 'you@example.com',
-    github: 'https://github.com/yourname',
-    linkedin: 'https://linkedin.com/in/yourname',
+    email: 'Add your email address',
+    github: 'Add your GitHub profile',
+    linkedin: 'Add your LinkedIn profile',
     resumePdf: '/assets/resume.pdf',
   },
   sections: [
@@ -73,11 +72,25 @@ export const resume = {
       title: 'Experience',
       items: [
         {
-          company: 'Company / Org',
-          role: 'Senior Engineer',
-          start: '2023',
+          company: 'Portfolio World',
+          role: 'Interactive Frontend Builder',
+          start: '2026',
           end: 'Present',
-          bullets: ['Worked on interactive frontends', 'Built cloud integrations'],
+          bullets: [
+            'Built a game-style portfolio experience with React and Three.js.',
+            'Organized the app around quests, districts, and explorable scenes.',
+            'Connected mission terminals, minimap tracking, and avatar customization.',
+          ],
+        },
+        {
+          company: 'Cloud Practice Lab',
+          role: 'AI Workflow Explorer',
+          start: '2025',
+          end: '2026',
+          bullets: [
+            'Mapped cloud learning topics into interactive portfolio missions.',
+            'Prototyped resume, projects, and skills content as spatial experiences.',
+          ],
         },
       ],
     },
@@ -85,35 +98,71 @@ export const resume = {
       id: 'education',
       title: 'Education',
       items: [
-        { school: 'University', degree: 'B.S. in Computer Science', year: '2018' },
+        {
+          school: 'Self-directed learning and project work',
+          degree: 'Frontend, 3D UI, and AI-assisted development',
+          year: 'Current',
+        },
+        {
+          school: 'Portfolio World Mission Design',
+          degree: 'Quest-driven storytelling for professional discovery',
+          year: 'Current',
+        },
       ],
     },
   ],
+  highlights: [
+    'React and Three.js experience with real-time scene composition.',
+    'Portfolio data mapped into quests, districts, and terminal rewards.',
+    'Accessible UI layers for mission details, customization, and navigation.',
+  ],
 };
 
-// Projects array — add your real projects here
+// Projects array used by the project museum.
 export const projects = [
   {
     id: 'project-1',
     title: 'Interactive Portfolio World',
     description: 'A 3D explorable portfolio built with React and Three.js.',
-    thumbnail: '/assets/textures/project-1.png',
-    repo: 'https://github.com/yourname/project-1',
-    demo: 'https://your-site.com/project-1',
+    thumbnail: '/assets/textures/default.png',
+    repo: 'Add your repository link',
+    demo: 'Add your live demo link',
     tags: ['React', 'Three.js', 'UX'],
+  },
+  {
+    id: 'project-2',
+    title: 'Mission Terminal UI',
+    description: 'Quest pickup flow with completion state and content cards.',
+    thumbnail: '/assets/textures/default.png',
+    repo: 'Add your repository link',
+    demo: 'Add your live demo link',
+    tags: ['UI', 'State', 'Portfolio'],
+  },
+  {
+    id: 'project-3',
+    title: 'Avatar Customizer',
+    description: 'Live customization for the player model inside the world.',
+    thumbnail: '/assets/textures/default.png',
+    repo: 'Add your repository link',
+    demo: 'Add your live demo link',
+    tags: ['Interaction', '3D', 'Customization'],
   },
 ];
 
-// Skills list — replace with real skills and proficiency levels
+// Skills list used by the skills dock.
 export const skills = [
   { name: 'React', level: 'Advanced' },
   { name: 'Three.js / R3F', level: 'Intermediate' },
-  { name: 'Node / Cloud', level: 'Intermediate' },
+  { name: 'Vite', level: 'Advanced' },
+  { name: 'AI-assisted workflows', level: 'Intermediate' },
+  { name: 'Cloud tooling', level: 'Intermediate' },
+  { name: 'Game-style UI systems', level: 'Intermediate' },
+  { name: 'Procedural scene composition', level: 'Intermediate' },
 ];
 
-// Contact quick links
+// Contact quick links.
 export const contact = {
-  email: 'you@example.com',
-  github: 'https://github.com/yourname',
-  linkedin: 'https://linkedin.com/in/yourname',
+  email: 'Add your email address',
+  github: 'Add your GitHub profile',
+  linkedin: 'Add your LinkedIn profile',
 };

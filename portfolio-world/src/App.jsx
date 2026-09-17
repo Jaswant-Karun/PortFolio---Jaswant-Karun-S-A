@@ -1,15 +1,55 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import LoginScreen from './components/LoginScreen';
 import Hud from './components/Hud';
 import InfoPanel from './components/InfoPanel';
-import WorldScene from './components/WorldScene';
+import WorldSceneIslands from './components/WorldSceneIslands';
+import LoadingScreen from './ui/LoadingScreen';
+import LandingScreen from './components/LandingScreen';
 import { districts, questLog } from './data/portfolio';
+import { QuestProvider } from './core/QuestManager';
+import MinimapIslands from './components/MinimapIslands';
+import CharacterCustomizer from './components/CharacterCustomizer';
+import DialogBox from './ui/DialogBox';
+
+const DEFAULT_GAME_SETTINGS = {
+  fpsCap: true,
+  petFootprints: true,
+  vehicleAutoEquip: false,
+  language: 'English',
+  highContrast: false,
+  cameraShake: true,
+};
+
+function loadGameSettings() {
+  try {
+    const raw = window.localStorage.getItem('cloudquest.settings');
+    if (!raw) return DEFAULT_GAME_SETTINGS;
+    const parsed = JSON.parse(raw);
+    return { ...DEFAULT_GAME_SETTINGS, ...parsed };
+  } catch {
+    return DEFAULT_GAME_SETTINGS;
+  }
+}
 
 export default function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isBooting, setIsBooting] = useState(false);
+  const [loadingProgress, setLoadingProgress] = useState(0);
+  const [isReady, setIsReady] = useState(false);
+  const [entryMode, setEntryMode] = useState(null);
+  const [cameraMode, setCameraMode] = useState('close');
   const [activeQuestId, setActiveQuestId] = useState('about');
   const [selectedQuest, setSelectedQuest] = useState(questLog[0]);
   const [heroName] = useState('Jaswant Karun');
+  const [playerPos, setPlayerPos] = useState({ x: 0, z: 0 });
+  const [showCustomizer, setShowCustomizer] = useState(false);
+  const [avatarCustomization, setAvatarCustomization] = useState({ color: '#ffb04a', shirt: '#1f6fb9', scale: 1 });
+  const [playerMounted, setPlayerMounted] = useState(false);
+  const [dialogue, setDialogue] = useState(null);
+  const [gameSettings, setGameSettings] = useState(loadGameSettings);
+  const bootOptions = useRef({});
+  const [bootDuration, setBootDuration] = useState(2600);
+  const [fastEntryActive, setFastEntryActive] = useState(false);
 
   const activeQuest = useMemo(
     () => questLog.find((quest) => quest.id === activeQuestId) ?? questLog[0],
@@ -36,20 +76,199 @@ export default function App() {
     setSelectedQuest(questLog[0]);
   }
 
-  if (!isLoggedIn) {
-    return <LoginScreen onEnter={() => setIsLoggedIn(true)} />;
+  useEffect(() => {
+    window.localStorage.setItem('cloudquest.settings', JSON.stringify(gameSettings));
+    document.body.classList.toggle('app-high-contrast', Boolean(gameSettings.highContrast));
+
+    return () => {
+      document.body.classList.remove('app-high-contrast');
+    };
+  }, [gameSettings]);
+
+  useEffect(() => {
+    if (!isBooting) {
+      return undefined;
+    }
+
+    setLoadingProgress(8);
+    const start = Date.now();
+    const duration = bootDuration;
+    const timer = window.setInterval(() => {
+      const elapsed = Date.now() - start;
+      const progress = Math.min(100, 8 + (elapsed / duration) * 92);
+      setLoadingProgress(progress);
+
+      if (progress >= 100) {
+        window.clearInterval(timer);
+        setIsBooting(false);
+        setIsLoggedIn(true);
+        setIsReady(true);
+
+        // Apply any pending boot options (fast entry / camera mode / initial mode)
+        const opts = bootOptions.current || {};
+        if (opts.mode) {
+          setEntryMode(opts.mode);
+          if (opts.mode === 'student') {
+            setActiveQuestId('projects');
+            setSelectedQuest(questLog.find((q) => q.id === 'projects') ?? questLog[0]);
+          } else {
+            setActiveQuestId('about');
+            setSelectedQuest(questLog[0]);
+          }
+        }
+
+        if (opts.camera) {
+          setCameraMode(opts.camera);
+        }
+
+        // reset boot options/duration after applying
+        bootOptions.current = {};
+        setBootDuration(2600);
+        // Note: Keep fastEntryActive true so progressive detail timer can upgrade it
+      }
+    }, 90);
+
+    return () => window.clearInterval(timer);
+  }, [isBooting, bootDuration]);
+
+  // Progressive detail upgrade: if fastEntryActive, after 3.5s upgrade to full detail
+  useEffect(() => {
+    if (!fastEntryActive || !isReady || !entryMode) {
+      return undefined;
+    }
+
+    const detailTimer = window.setTimeout(() => {
+      setFastEntryActive(false);
+    }, 3500);
+
+    return () => window.clearTimeout(detailTimer);
+  }, [fastEntryActive, isReady, entryMode]);
+
+  function handleEnterWorld(options = {}) {
+    // options: { fast: boolean, mode: 'student'|'professional', camera: 'drone'|'player'|... }
+    bootOptions.current = options || {};
+    setBootDuration(options.fast ? 600 : 2600);
+    setFastEntryActive(Boolean(options.fast));
+    setIsBooting(true);
   }
 
+  function handleChooseMode(mode) {
+    setEntryMode(mode);
+    setPlayerMounted(Boolean(gameSettings.vehicleAutoEquip));
+    setCameraMode(mode === 'student' ? 'player' : 'close');
+    if (mode === 'student') {
+      setActiveQuestId('projects');
+      setSelectedQuest(questLog.find((quest) => quest.id === 'projects') ?? questLog[0]);
+      return;
+    }
+
+    setActiveQuestId('about');
+    setSelectedQuest(questLog[0]);
+  }
+
+  function handleResetJourney() {
+    setEntryMode(null);
+    setCameraMode('close');
+    setActiveQuestId('about');
+    setSelectedQuest(questLog[0]);
+  }
+
+  function handleCameraModeChange(nextMode) {
+    setCameraMode(nextMode);
+  }
+
+  const loadingStage =
+    loadingProgress < 30
+      ? 'Initializing Engine'
+      : loadingProgress < 65
+        ? 'Syncing Scene Data'
+        : loadingProgress < 90
+          ? 'Calibrating Mission Grid'
+          : 'Launching Quest World';
+
   return (
-    <div className="app-shell">
-      <div className="sky-glow sky-glow-left" />
-      <div className="sky-glow sky-glow-right" />
-      <WorldScene onSelectDistrict={handleSelectDistrict} />
-      <div className="overlay">
-        <Hud activeQuest={activeQuest} onSelectQuest={handleSelectQuest} onResetView={resetView} heroName={heroName} />
-        <InfoPanel quest={selectedQuest} onClose={() => setSelectedQuest(null)} />
-        <div className="mobile-hint">Tap a quest node to open its portfolio entry.</div>
-      </div>
-    </div>
+    <QuestProvider>
+      {!isLoggedIn ? (
+        isBooting ? (
+          <LoadingScreen progress={loadingProgress} stage={loadingStage} />
+        ) : (
+          <LoginScreen onEnter={handleEnterWorld} />
+        )
+      ) : isReady && !entryMode ? (
+        <LandingScreen onChooseMode={handleChooseMode} settings={gameSettings} onSettingsChange={setGameSettings} />
+      ) : isReady && entryMode === 'professional' ? (
+        <section className="professional-shell">
+          <div className="professional-card">
+            <div className="professional-tag">Professional Portfolio</div>
+            <h1>Blank portfolio view</h1>
+            <p>
+              This mode stays empty on purpose. Use it for a clean professional entry, or switch to
+              Start Game to open the city world.
+            </p>
+            <div className="professional-actions">
+              <button type="button" className="landing-primary" onClick={() => handleChooseMode('student')}>
+                Start Game
+              </button>
+              <button type="button" className="landing-secondary" onClick={handleResetJourney}>
+                Back
+              </button>
+            </div>
+          </div>
+        </section>
+      ) : (
+        <div className={`app-shell app-shell--${entryMode || 'professional'}`}>
+          <div className="sky-glow sky-glow-left" />
+          <div className="sky-glow sky-glow-right" />
+          <WorldSceneIslands
+            onSelectDistrict={handleSelectDistrict}
+            onPlayerMove={(pos) => setPlayerPos({ x: pos.x, z: pos.z })}
+            onNpcTalk={setDialogue}
+            avatarProps={avatarCustomization}
+            mounted={playerMounted}
+            cameraMode={cameraMode}
+            onCameraModeChange={handleCameraModeChange}
+            fpsCapEnabled={gameSettings.fpsCap}
+            cameraShakeEnabled={gameSettings.cameraShake}
+            postProcessEnabled={!gameSettings.fpsCap}
+            petFootprintsEnabled={gameSettings.petFootprints}
+            lowDetail={fastEntryActive}
+          />
+          <div className="overlay">
+            <div className="postprocess">
+              <div className="vignette" />
+              <div className="color-wash" />
+              <div className="grain" />
+            </div>
+            <Hud
+              activeQuest={activeQuest}
+              onSelectQuest={handleSelectQuest}
+              onResetView={handleResetJourney}
+              heroName={heroName}
+              modeLabel={entryMode === 'student' ? 'Start Game' : 'Professional Portfolio'}
+              cameraMode={cameraMode}
+              onSetCameraMode={handleCameraModeChange}
+              onOpenCustomizer={() => setShowCustomizer(true)}
+              onToggleVehicle={() => setPlayerMounted((v) => !v)}
+              isMounted={playerMounted}
+            />
+            {showCustomizer && (
+              <CharacterCustomizer
+                settings={avatarCustomization}
+                onChange={(s) => setAvatarCustomization(s)}
+                onClose={() => setShowCustomizer(false)}
+              />
+            )}
+            {dialogue && <DialogBox speaker={dialogue.speaker} message={dialogue.message} detail={dialogue.detail} onClose={() => setDialogue(null)} />}
+            <InfoPanel quest={selectedQuest} onClose={() => setSelectedQuest(null)} />
+             <MinimapIslands playerPos={playerPos} districts={districts} />
+            <div className="mobile-hint">
+              {entryMode === 'student'
+                ? 'Tap a quest node to explore the game portfolio.'
+                : 'Tap a quest node to review company-focused portfolio details.'}
+            </div>
+          </div>
+        </div>
+      )}
+    </QuestProvider>
   );
 }
