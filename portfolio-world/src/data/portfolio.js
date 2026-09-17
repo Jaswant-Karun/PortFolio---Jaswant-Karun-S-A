@@ -166,3 +166,86 @@ export const contact = {
   github: 'Add your GitHub profile',
   linkedin: 'Add your LinkedIn profile',
 };
+
+// Achievements shown by the Achievement Monument landmark.
+export const achievements = [
+  { title: 'Built an interactive 3D portfolio world', detail: 'React + Three.js real-time scene composition.' },
+  { title: 'Delivered quest-driven portfolio navigation', detail: 'Mission terminals, minimap tracking, discovery loop.' },
+  { title: 'Shipped accessible game-style UI layers', detail: 'Customization, mission details, and navigation panels.' },
+];
+
+// Leadership shown by the Leadership Forum landmark.
+export const leadership = [
+  { title: 'Project lead, Interactive Portfolio World', detail: 'Owned design, architecture, and delivery.' },
+  { title: 'Mentored peers on frontend + 3D workflows', detail: 'Pairing, reviews, and knowledge sharing.' },
+  { title: 'Drove adoption of AI-assisted development', detail: 'Introduced tooling that sped up iteration.' },
+];
+
+// Hidden-object quest landmarks. `slot` indexes into citySystem landmarkSlots
+// so world positions stay in a single source of truth.
+export const landmarks = [
+  {
+    id: 'profile',
+    category: 'profile',
+    title: 'Profile Hall',
+    slot: 0,
+    color: '#ff9d2f',
+    hint: 'North-west quarter, two blocks in from the corner - the warm-lit tower.',
+  },
+  {
+    id: 'education',
+    category: 'education',
+    title: 'Education Academy',
+    slot: 1,
+    color: '#59d2ff',
+    hint: 'North-east corner of the grid, past the last avenue before the mountains.',
+  },
+  {
+    id: 'achievements',
+    category: 'achievements',
+    title: 'Achievement Monument',
+    slot: 4,
+    color: '#ffd76a',
+    hint: 'Far north edge, just west of the central north avenue.',
+  },
+  {
+    id: 'leadership',
+    category: 'leadership',
+    title: 'Leadership Forum',
+    slot: 5,
+    color: '#8bff7a',
+    hint: 'West edge of the city, just south of the river crossing.',
+  },
+  {
+    id: 'internships',
+    category: 'internships',
+    title: 'Internship Exchange',
+    slot: 6,
+    color: '#c792ff',
+    hint: 'East edge of the city, just north of the river.',
+  },
+  {
+    id: 'projects',
+    category: 'projects',
+    title: 'Project Museum',
+    slot: 2,
+    color: '#6ec6ff',
+    hint: 'South-west quarter, deep in the residential blocks.',
+  },
+  {
+    id: 'skills',
+    category: 'skills',
+    title: 'Skills Dock',
+    slot: 7,
+    color: '#7df2a4',
+    hint: 'South edge, just east of the central south avenue.',
+  },
+  {
+    id: 'contact',
+    category: 'contact',
+    title: 'Contact Portal',
+    slot: 3,
+    color: '#ff6ea8',
+    hint: 'South-east corner, right beside the lake.',
+  },
+];
