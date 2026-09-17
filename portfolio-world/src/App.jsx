@@ -237,7 +237,8 @@ export default function App() {
           setEntryMode(opts.mode);
           if (opts.mode === 'student') {
             setActiveQuestId('projects');
-            setSelectedQuest(questLog.find((q) => q.id === 'projects') ?? questLog[0]);
+            // keep the world clean so the first objective toast is visible
+            setSelectedQuest(null);
           } else {
             setActiveQuestId('about');
             setSelectedQuest(questLog[0]);
@@ -285,7 +286,8 @@ export default function App() {
     setCameraMode(mode === 'student' ? 'player' : 'close');
     if (mode === 'student') {
       setActiveQuestId('projects');
-      setSelectedQuest(questLog.find((quest) => quest.id === 'projects') ?? questLog[0]);
+      // keep the world clean so the first objective toast is visible
+      setSelectedQuest(null);
       return;
     }
 
