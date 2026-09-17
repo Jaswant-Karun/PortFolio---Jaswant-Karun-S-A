@@ -5,11 +5,57 @@ import InfoPanel from './components/InfoPanel';
 import WorldSceneIslands from './components/WorldSceneIslands';
 import LoadingScreen from './ui/LoadingScreen';
 import LandingScreen from './components/LandingScreen';
-import { districts, questLog, landmarks } from './data/portfolio';
-import { QuestProvider } from './core/QuestManager';
+import { districts, questLog, landmarks, resume, projects, skills, stats, achievements, leadership, certifications } from './data/portfolio';
+import { QuestProvider, useQuest } from './core/QuestManager';
 import MinimapIslands from './components/MinimapIslands';
 import CharacterCustomizer from './components/CharacterCustomizer';
 import DialogBox from './ui/DialogBox';
+
+const DISCOVERED_KEY = 'pf_discovered_landmarks';
+
+function loadDiscovered() {
+  try {
+    const raw = window.localStorage.getItem(DISCOVERED_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((id) => landmarks.some((l) => l.id === id)) : [];
+  } catch {
+    return [];
+  }
+}
+
+// Small celebratory chime via WebAudio (no assets needed).
+function playChime() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    [523.25, 659.25, 783.99].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      const t0 = ctx.currentTime + i * 0.12;
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(0.22, t0 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.5);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.55);
+    });
+    window.setTimeout(() => ctx.close().catch(() => {}), 1600);
+  } catch {
+    // audio unavailable - ignore
+  }
+}
+
+// Bridge so App (which renders QuestProvider) can award XP through the context.
+function QuestBridge({ awardXpRef }) {
+  const { awardXp } = useQuest();
+  useEffect(() => {
+    awardXpRef.current = awardXp;
+  }, [awardXp, awardXpRef]);
+  return null;
+}
 
 const DEFAULT_GAME_SETTINGS = {
   fpsCap: true,
@@ -42,8 +88,12 @@ export default function App() {
   const [selectedQuest, setSelectedQuest] = useState(questLog[0]);
   const [heroName] = useState('Jaswant Karun');
   const [playerPos, setPlayerPos] = useState({ x: 0, z: 60 });
-  const [discovered, setDiscovered] = useState([]);
+  const [discovered, setDiscovered] = useState(loadDiscovered);
   const [hintRevealed, setHintRevealed] = useState(false);
+  const [toast, setToast] = useState(null);
+  const toastTimer = useRef(null);
+  const awardXpRef = useRef(null);
+  const welcomedRef = useRef(false);
   const [showCustomizer, setShowCustomizer] = useState(false);
   const [avatarCustomization, setAvatarCustomization] = useState({ color: '#ffb04a', shirt: '#1f6fb9', scale: 1 });
   const [playerMounted, setPlayerMounted] = useState(false);
@@ -63,13 +113,70 @@ export default function App() {
     [discovered],
   );
 
+  function showToast(title, message) {
+    setToast({ title, message, id: Date.now() });
+    if (toastTimer.current) window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(null), 9000);
+  }
+
+  // Persist quest progress across sessions.
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(DISCOVERED_KEY, JSON.stringify(discovered));
+    } catch {
+      // storage unavailable - ignore
+    }
+  }, [discovered]);
+
+  // Greet the player with the first objective when the world loads.
+  useEffect(() => {
+    if (entryMode !== 'student' || !isReady || welcomedRef.current) return;
+    welcomedRef.current = true;
+    const first = landmarks.find((l) => !discovered.includes(l.id));
+    if (first) {
+      showToast(
+        `🎯 Objective ${discovered.length + 1} of ${landmarks.length}: ${first.title}`,
+        `${first.hint} Follow the pulsing beacon - other towers stay locked until this one is found.`,
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [entryMode, isReady]);
+
   function handleDiscover(id) {
-    setDiscovered((prev) => (prev.includes(id) ? prev : [...prev, id]));
+    if (discovered.includes(id)) return;
+    const next = [...discovered, id];
+    setDiscovered(next);
     setHintRevealed(false);
     const landmark = landmarks.find((item) => item.id === id);
     if (landmark) {
       setSelectedQuest({ id: landmark.id, title: landmark.title, tag: 'Discovered', detail: landmark.hint });
     }
+    if (awardXpRef.current) awardXpRef.current(100);
+    playChime();
+    const following = landmarks.find((item) => !next.includes(item.id));
+    if (landmark && following) {
+      showToast(
+        `🎉 ${landmark.title} discovered!  (+100 XP)`,
+        `Next objective ${next.length + 1} of ${landmarks.length}: find ${following.title}. ${following.hint}`,
+      );
+    } else if (landmark) {
+      showToast(
+        '🏆 Archipelago fully explored!',
+        `All ${landmarks.length} portfolio landmarks discovered. Every building is unlocked - sail around and revisit any of them.`,
+      );
+    }
+  }
+
+  function handleResetProgress() {
+    setDiscovered([]);
+    setHintRevealed(false);
+    try {
+      window.localStorage.removeItem(DISCOVERED_KEY);
+    } catch {
+      // ignore
+    }
+    const first = landmarks[0];
+    showToast('🔄 Progress reset', `Objective 1 of ${landmarks.length}: find ${first.title}. ${first.hint}`);
   }
 
   function handleRevealHint() {
@@ -208,6 +315,7 @@ export default function App() {
 
   return (
     <QuestProvider>
+      <QuestBridge awardXpRef={awardXpRef} />
       {!isLoggedIn ? (
         isBooting ? (
           <LoadingScreen progress={loadingProgress} stage={loadingStage} />
@@ -218,13 +326,122 @@ export default function App() {
         <LandingScreen onChooseMode={handleChooseMode} settings={gameSettings} onSettingsChange={setGameSettings} />
       ) : isReady && entryMode === 'professional' ? (
         <section className="professional-shell">
-          <div className="professional-card">
-            <div className="professional-tag">MY PortFolio · Professional</div>
-            <h1>Professional portfolio view</h1>
-            <p>
-              This mode stays clean on purpose for companies and hiring teams. Switch to
-              Start Game to explore the full portfolio city world.
-            </p>
+          <div className="professional-resume">
+            <header className="pr-header">
+              <div className="professional-tag">MY PORTFOLIO · PROFESSIONAL</div>
+              <h1>{resume.name}</h1>
+              <p className="pr-title">{resume.title}</p>
+              <p className="pr-contact">
+                {resume.location} · {resume.contact.Email} · {resume.contact.Phone}
+              </p>
+              <div className="pr-links">
+                {['LinkedIn', 'GitHub', 'LeetCode', 'HackerRank', 'CodeChef', 'Kaggle', 'Medium'].map((link) => (
+                  <span key={link} className="pr-chip">{link}</span>
+                ))}
+              </div>
+            </header>
+
+            <section className="pr-block">
+              <h2>Executive Summary</h2>
+              <p>{resume.summary}</p>
+            </section>
+
+            <div className="pr-stats">
+              {stats.map((stat) => (
+                <div key={stat.label} className="pr-stat">
+                  <strong>{stat.value}</strong>
+                  <span>{stat.label}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="pr-columns">
+              <div className="pr-col">
+                <section className="pr-block">
+                  <h2>Professional Experience</h2>
+                  {resume.sections.find((s) => s.id === 'experience')?.items.map((job) => (
+                    <article key={`${job.role}-${job.start}`} className="pr-item">
+                      <h3>{job.role} · {job.company}</h3>
+                      <div className="pr-dates">{job.start} - {job.end}</div>
+                      <ul>
+                        {job.bullets.map((bullet, i) => (
+                          <li key={i}>{bullet}</li>
+                        ))}
+                      </ul>
+                    </article>
+                  ))}
+                </section>
+
+                <section className="pr-block">
+                  <h2>Technical Projects</h2>
+                  {projects.map((project) => (
+                    <article key={project.id} className="pr-item">
+                      <h3>{project.title}</h3>
+                      <div className="pr-tags">
+                        {project.tags.map((tag) => (
+                          <span key={tag} className="pr-chip small">{tag}</span>
+                        ))}
+                      </div>
+                      <p>{project.description}</p>
+                    </article>
+                  ))}
+                </section>
+
+                <section className="pr-block">
+                  <h2>Leadership & Responsibilities</h2>
+                  {leadership.map((item) => (
+                    <article key={item.title} className="pr-item">
+                      <h3>{item.title}</h3>
+                      <p>{item.detail}</p>
+                    </article>
+                  ))}
+                </section>
+              </div>
+
+              <div className="pr-col">
+                <section className="pr-block">
+                  <h2>Education</h2>
+                  {resume.sections.find((s) => s.id === 'education')?.items.map((edu) => (
+                    <article key={edu.school} className="pr-item">
+                      <h3>{edu.school}</h3>
+                      <div className="pr-dates">{edu.year}</div>
+                      <p>{edu.degree}</p>
+                    </article>
+                  ))}
+                </section>
+
+                <section className="pr-block">
+                  <h2>Technical Skills</h2>
+                  {skills.map((skill) => (
+                    <article key={skill.name} className="pr-item">
+                      <h3>{skill.name}</h3>
+                      <p>{skill.level}</p>
+                    </article>
+                  ))}
+                </section>
+
+                <section className="pr-block">
+                  <h2>Certifications</h2>
+                  {certifications.map((cert) => (
+                    <article key={cert.title} className="pr-item">
+                      <h3>{cert.title}</h3>
+                      <div className="pr-dates">{cert.detail}</div>
+                    </article>
+                  ))}
+                </section>
+
+                <section className="pr-block">
+                  <h2>Achievements</h2>
+                  {achievements.map((item) => (
+                    <article key={item.title} className="pr-item">
+                      <h3>{item.title}</h3>
+                      <div className="pr-dates">{item.detail}</div>
+                    </article>
+                  ))}
+                </section>
+              </div>
+            </div>
+
             <div className="professional-actions">
               <button type="button" className="landing-primary" onClick={() => handleChooseMode('student')}>
                 Start Game
@@ -243,6 +460,7 @@ export default function App() {
             onPlayerMove={(pos) => setPlayerPos({ x: pos.x, z: pos.z })}
             discovered={discovered}
             onDiscover={handleDiscover}
+            currentTargetId={currentTarget?.id}
             cameraMode={cameraMode}
             onSetCameraMode={handleCameraModeChange}
             mounted={playerMounted}
@@ -267,9 +485,21 @@ export default function App() {
               discovered={discovered}
               currentHint={currentTarget?.hint}
               currentTitle={currentTarget?.title}
+              currentNumber={discovered.length + 1}
+              totalLandmarks={landmarks.length}
               onHint={handleRevealHint}
               hintRevealed={hintRevealed}
+              onResetProgress={handleResetProgress}
             />
+            {toast && (
+              <div className="quest-toast" key={toast.id} role="status">
+                <div className="quest-toast-title">{toast.title}</div>
+                <div className="quest-toast-body">{toast.message}</div>
+                <button type="button" className="quest-toast-close" aria-label="Dismiss" onClick={() => setToast(null)}>
+                  ×
+                </button>
+              </div>
+            )}
             {showCustomizer && (
               <CharacterCustomizer
                 settings={avatarCustomization}

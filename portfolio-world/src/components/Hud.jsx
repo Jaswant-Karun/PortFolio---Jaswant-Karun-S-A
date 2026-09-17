@@ -9,7 +9,7 @@ const VIEW_MODES = [
   { id: 'airplane', label: 'Airplane View' },
 ];
 
-export default function Hud({ activeQuest, onSelectQuest, onResetView, heroName, modeLabel, cameraMode, onSetCameraMode, onOpenCustomizer, onToggleVehicle, isMounted, discovered = [], currentHint, currentTitle, onHint, hintRevealed }) {
+export default function Hud({ activeQuest, onSelectQuest, onResetView, heroName, modeLabel, cameraMode, onSetCameraMode, onOpenCustomizer, onToggleVehicle, isMounted, discovered = [], currentHint, currentTitle, currentNumber, totalLandmarks = 8, onHint, hintRevealed, onResetProgress }) {
   const { isCompleted, xp, level, achievements, completedCount, getAll } = useQuest();
   const [showControls, setShowControls] = useState(false);
   const [showControlsTooltip, setShowControlsTooltip] = useState(false);
@@ -116,14 +116,28 @@ export default function Hud({ activeQuest, onSelectQuest, onResetView, heroName,
         </div>
         {currentTitle ? (
           <>
-            <div className="objective-next">Next: {currentTitle}</div>
+            <div className="objective-next">
+              Objective {currentNumber} of {totalLandmarks}: {currentTitle}
+            </div>
             <div className="objective-hint">{currentHint}</div>
-            <button type="button" className="ghost-button" onClick={onHint}>
-              {hintRevealed ? 'Hint shown on map' : 'Reveal on map'}
-            </button>
+            <div className="objective-actions">
+              <button type="button" className="ghost-button" onClick={onHint}>
+                {hintRevealed ? 'Hint shown on map' : 'Reveal on map'}
+              </button>
+              <button type="button" className="ghost-button subtle" onClick={onResetProgress} title="Reset all discovered landmarks">
+                Reset
+              </button>
+            </div>
           </>
         ) : (
-          <div className="objective-next">All landmarks discovered. Well done!</div>
+          <>
+            <div className="objective-next">All landmarks discovered. Well done! 🏆</div>
+            <div className="objective-actions">
+              <button type="button" className="ghost-button subtle" onClick={onResetProgress} title="Play the quest again">
+                Play again
+              </button>
+            </div>
+          </>
         )}
       </aside>
 
