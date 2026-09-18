@@ -538,14 +538,10 @@ canvas {
 }
 
 .view-mode-strip {
-  position: absolute;
-  left: 18px;
-  top: 74px;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   pointer-events: auto;
-  z-index: 61;
 }
 
 .view-mode-button {
@@ -1837,9 +1833,9 @@ canvas {
 .hud-topbar {
   grid-column: 1 / -1;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.7rem;
   padding: 1rem 1.15rem;
   border-radius: 22px;
   border: 1px solid var(--line);
@@ -1847,6 +1843,14 @@ canvas {
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   pointer-events: auto;
+}
+
+.hud-topbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
 }
 
 .hud-topbar h2 {

@@ -1,4 +1,4 @@
-import { questLog, stats, landmarks } from '../data/portfolio';
+import { landmarks } from '../data/portfolio';
 import { useQuest } from '../core/QuestManager';
 import { useState, useEffect } from 'react';
 
@@ -10,7 +10,7 @@ const VIEW_MODES = [
 ];
 
 export default function Hud({ activeQuest, onSelectQuest, onResetView, heroName, modeLabel, cameraMode, onSetCameraMode, onOpenCustomizer, onToggleVehicle, isMounted, discovered = [], currentHint, currentTitle, currentNumber, totalLandmarks = 8, onHint, hintRevealed, onResetProgress }) {
-  const { isCompleted, xp, level, achievements, completedCount, getAll } = useQuest();
+  const { xp, level, getAll } = useQuest();
   const [showControls, setShowControls] = useState(false);
   const [showControlsTooltip, setShowControlsTooltip] = useState(false);
 
@@ -28,36 +28,38 @@ export default function Hud({ activeQuest, onSelectQuest, onResetView, heroName,
   return (
     <div className="hud">
       <header className="hud-topbar hud-top-left">
-        <div>
-          <div className="hud-kicker">{heroName}</div>
-          <h2 style={{ margin: 0 }}>Level {level}</h2>
-          <div className="hud-subtitle">{modeLabel} · XP {xp}</div>
+        <div className="hud-topbar-row">
+          <div>
+            <div className="hud-kicker">{heroName}</div>
+            <h2 style={{ margin: 0 }}>Level {level}</h2>
+            <div className="hud-subtitle">{modeLabel} · XP {xp}</div>
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'flex-end' }}>
+            <button type="button" className="ghost-button" onClick={onOpenCustomizer} title="Customize">
+              Customize
+            </button>
+            <button type="button" className="ghost-button" onClick={onToggleVehicle} title="Ride a boat across the islands">
+              {isMounted ? 'Leave Boat' : 'Ride Boat'}
+            </button>
+            <button type="button" className="ghost-button" onClick={onResetView}>
+              Recenter
+            </button>
+          </div>
         </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'flex-end' }}>
-          <button type="button" className="ghost-button" onClick={onOpenCustomizer} title="Customize">
-            Customize
-          </button>
-          <button type="button" className="ghost-button" onClick={onToggleVehicle} title="Ride a boat across the islands">
-            {isMounted ? 'Leave Boat' : 'Ride Boat'}
-          </button>
-          <button type="button" className="ghost-button" onClick={onResetView}>
-            Recenter
-          </button>
+
+        <div className="view-mode-strip" aria-label="Camera view modes">
+          {VIEW_MODES.map((mode) => (
+            <button
+              key={mode.id}
+              type="button"
+              className={`view-mode-button ${cameraMode === mode.id ? 'is-active' : ''}`}
+              onClick={() => onSetCameraMode?.(mode.id)}
+            >
+              {mode.label}
+            </button>
+          ))}
         </div>
       </header>
-
-      <div className="view-mode-strip" aria-label="Camera view modes">
-        {VIEW_MODES.map((mode) => (
-          <button
-            key={mode.id}
-            type="button"
-            className={`view-mode-button ${cameraMode === mode.id ? 'is-active' : ''}`}
-            onClick={() => onSetCameraMode?.(mode.id)}
-          >
-            {mode.label}
-          </button>
-        ))}
-      </div>
 
       {/* small controls toggle button to keep world visible */}
       <button
@@ -139,36 +141,6 @@ export default function Hud({ activeQuest, onSelectQuest, onResetView, heroName,
             </div>
           </>
         )}
-      </aside>
-
-      <aside className="hud-panel stats-panel">
-        <div className="panel-title">Dashboard</div>
-        <div className="stats-grid" style={{ marginBottom: '0.9rem' }}>
-          <div className="stat-card">
-            <span>Level</span>
-            <strong>{level}</strong>
-          </div>
-          <div className="stat-card">
-            <span>XP</span>
-            <strong>{xp}</strong>
-          </div>
-          <div className="stat-card">
-            <span>Completed</span>
-            <strong>{completedCount}</strong>
-          </div>
-          <div className="stat-card">
-            <span>Achievements</span>
-            <strong>{achievements.length}</strong>
-          </div>
-        </div>
-        <div className="stats-grid">
-          {stats.map((stat) => (
-            <div key={stat.label} className="stat-card">
-              <span>{stat.label}</span>
-              <strong>{stat.value}</strong>
-            </div>
-          ))}
-        </div>
       </aside>
     </div>
   );
