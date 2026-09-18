@@ -1,11 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import LoginScreen from './components/LoginScreen';
+
+// Lazy-load the professional dashboard so it stays out of the game bundle.
+const ProfessionalPortfolio = lazy(() => import('./professional/ProfessionalPortfolio'));
 import Hud from './components/Hud';
 import InfoPanel from './components/InfoPanel';
 import WorldSceneIslands from './components/WorldSceneIslands';
 import LoadingScreen from './ui/LoadingScreen';
 import LandingScreen from './components/LandingScreen';
-import { districts, questLog, landmarks, resume, projects, skills, stats, achievements, leadership, certifications } from './data/portfolio';
+import { districts, questLog, landmarks } from './data/portfolio';
 import { QuestProvider, useQuest } from './core/QuestManager';
 import MinimapIslands from './components/MinimapIslands';
 import CharacterCustomizer from './components/CharacterCustomizer';
@@ -327,141 +330,9 @@ export default function App() {
       ) : isReady && !entryMode ? (
         <LandingScreen onChooseMode={handleChooseMode} settings={gameSettings} onSettingsChange={setGameSettings} />
       ) : isReady && entryMode === 'professional' ? (
-        <section className="professional-shell">
-          <div className="professional-resume">
-            <header className="pr-header">
-              <div className="professional-tag">MY PORTFOLIO · PROFESSIONAL</div>
-              <h1>{resume.name}</h1>
-              <p className="pr-title">{resume.title}</p>
-              <p className="pr-contact">
-                {resume.location} · {resume.contact.Email} · {resume.contact.Phone}
-              </p>
-              <div className="pr-links">
-                {['LinkedIn', 'GitHub', 'LeetCode', 'HackerRank', 'CodeChef', 'Kaggle', 'Medium'].map((link) => (
-                  <a
-                    key={link}
-                    className="pr-chip"
-                    href={resume.contact[link]}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {link}
-                  </a>
-                ))}
-              </div>
-            </header>
-
-            <section className="pr-block">
-              <h2>Executive Summary</h2>
-              <p>{resume.summary}</p>
-            </section>
-
-            <div className="pr-stats">
-              {stats.map((stat) => (
-                <div key={stat.label} className="pr-stat">
-                  <strong>{stat.value}</strong>
-                  <span>{stat.label}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="pr-columns">
-              <div className="pr-col">
-                <section className="pr-block">
-                  <h2>Professional Experience</h2>
-                  {resume.sections.find((s) => s.id === 'experience')?.items.map((job) => (
-                    <article key={`${job.role}-${job.start}`} className="pr-item">
-                      <h3>{job.role} · {job.company}</h3>
-                      <div className="pr-dates">{job.start} - {job.end}</div>
-                      <ul>
-                        {job.bullets.map((bullet, i) => (
-                          <li key={i}>{bullet}</li>
-                        ))}
-                      </ul>
-                    </article>
-                  ))}
-                </section>
-
-                <section className="pr-block">
-                  <h2>Technical Projects</h2>
-                  {projects.map((project) => (
-                    <article key={project.id} className="pr-item">
-                      <h3>{project.title}</h3>
-                      <div className="pr-tags">
-                        {project.tags.map((tag) => (
-                          <span key={tag} className="pr-chip small">{tag}</span>
-                        ))}
-                      </div>
-                      <p>{project.description}</p>
-                    </article>
-                  ))}
-                </section>
-
-                <section className="pr-block">
-                  <h2>Leadership & Responsibilities</h2>
-                  {leadership.map((item) => (
-                    <article key={item.title} className="pr-item">
-                      <h3>{item.title}</h3>
-                      <p>{item.detail}</p>
-                    </article>
-                  ))}
-                </section>
-              </div>
-
-              <div className="pr-col">
-                <section className="pr-block">
-                  <h2>Education</h2>
-                  {resume.sections.find((s) => s.id === 'education')?.items.map((edu) => (
-                    <article key={edu.school} className="pr-item">
-                      <h3>{edu.school}</h3>
-                      <div className="pr-dates">{edu.year}</div>
-                      <p>{edu.degree}</p>
-                    </article>
-                  ))}
-                </section>
-
-                <section className="pr-block">
-                  <h2>Technical Skills</h2>
-                  {skills.map((skill) => (
-                    <article key={skill.name} className="pr-item">
-                      <h3>{skill.name}</h3>
-                      <p>{skill.level}</p>
-                    </article>
-                  ))}
-                </section>
-
-                <section className="pr-block">
-                  <h2>Certifications</h2>
-                  {certifications.map((cert) => (
-                    <article key={cert.title} className="pr-item">
-                      <h3>{cert.title}</h3>
-                      <div className="pr-dates">{cert.detail}</div>
-                    </article>
-                  ))}
-                </section>
-
-                <section className="pr-block">
-                  <h2>Achievements</h2>
-                  {achievements.map((item) => (
-                    <article key={item.title} className="pr-item">
-                      <h3>{item.title}</h3>
-                      <div className="pr-dates">{item.detail}</div>
-                    </article>
-                  ))}
-                </section>
-              </div>
-            </div>
-
-            <div className="professional-actions">
-              <button type="button" className="landing-primary" onClick={() => handleChooseMode('student')}>
-                Start Game
-              </button>
-              <button type="button" className="landing-secondary" onClick={handleResetJourney}>
-                Back
-              </button>
-            </div>
-          </div>
-        </section>
+        <Suspense fallback={<LoadingScreen progress={100} stage="Loading Portfolio" />}>
+          <ProfessionalPortfolio onExit={handleResetJourney} />
+        </Suspense>
       ) : (
         <div className={`app-shell app-shell--${entryMode || 'professional'}`}>
           <div className="sky-glow sky-glow-left" />
