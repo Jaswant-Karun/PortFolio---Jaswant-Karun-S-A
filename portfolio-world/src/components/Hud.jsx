@@ -59,6 +59,29 @@ export default function Hud({ activeQuest, onSelectQuest, onResetView, heroName,
             </button>
           ))}
         </div>
+
+        {showControls && (
+          <aside className="hud-panel controls-panel">
+            <div className="panel-title">Controls</div>
+            <ul className="controls-list">
+              <li>W/A/S/D: Move · Shift: Sprint</li>
+              <li>Drag: Look around (360°) · Wheel: Zoom</li>
+              <li>V: Cycle Close / Player / Drone / Airplane view</li>
+              <li>Space: Jump</li>
+              <li>Ride Boat: sail between islands (fast on water)</li>
+            </ul>
+            <div className="controls-views">
+              {VIEW_MODES.map((mode) => (
+                <button key={mode.id} type="button" className={`ghost-button ${cameraMode === mode.id ? 'is-active' : ''}`} onClick={() => onSetCameraMode?.(mode.id)}>
+                  {mode.label}
+                </button>
+              ))}
+            </div>
+            <div style={{ textAlign: 'right', marginTop: 8 }}>
+              <button className="ghost-button" onClick={() => setShowControls(false)}>Close</button>
+            </div>
+          </aside>
+        )}
       </header>
 
       {/* small controls toggle button to keep world visible */}
@@ -83,29 +106,6 @@ export default function Hud({ activeQuest, onSelectQuest, onResetView, heroName,
             <button className="ghost-button" onClick={() => { setShowControlsTooltip(false); try { window.localStorage.setItem('pf_controls_tooltip_shown', '1'); } catch {} }}>Got it</button>
           </div>
         </div>
-      )}
-
-      {showControls && (
-        <aside className="hud-panel controls-panel">
-          <div className="panel-title">Controls</div>
-          <ul className="controls-list">
-            <li>W/A/S/D: Move · Shift: Sprint</li>
-            <li>Drag: Look around (360°) · Wheel: Zoom</li>
-            <li>V: Cycle Close / Player / Drone / Airplane view</li>
-            <li>Space: Jump</li>
-            <li>Ride Boat: sail between islands (fast on water)</li>
-          </ul>
-          <div className="controls-views">
-            {VIEW_MODES.map((mode) => (
-              <button key={mode.id} type="button" className={`ghost-button ${cameraMode === mode.id ? 'is-active' : ''}`} onClick={() => onSetCameraMode?.(mode.id)}>
-                {mode.label}
-              </button>
-            ))}
-          </div>
-          <div style={{ textAlign: 'right', marginTop: 8 }}>
-            <button className="ghost-button" onClick={() => setShowControls(false)}>Close</button>
-          </div>
-        </aside>
       )}
 
       {/* visited panel removed from default UI to keep scene clear */}

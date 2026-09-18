@@ -1853,6 +1853,14 @@ canvas {
   gap: 1rem;
 }
 
+.hud-topbar .controls-panel {
+  position: static;
+  width: 100%;
+  margin: 0;
+  max-height: min(52vh, 22rem);
+  overflow-y: auto;
+}
+
 .hud-topbar h2 {
   margin: 0.1rem 0;
   font-size: 1.4rem;
