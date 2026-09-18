@@ -74,7 +74,15 @@ export default function InfoPanel({ quest, onClose }) {
           {facts.map((fact, index) => (
             <article key={`${fact.title}-${index}`} className="fact-card">
               <strong>{fact.title}</strong>
-              {fact.detail ? <span>{fact.detail}</span> : null}
+              {fact.detail ? (
+                fact.detail.startsWith('http') ? (
+                  <a href={fact.detail} target="_blank" rel="noopener noreferrer">
+                    {fact.detail}
+                  </a>
+                ) : (
+                  <span>{fact.detail}</span>
+                )
+              ) : null}
             </article>
           ))}
         </div>

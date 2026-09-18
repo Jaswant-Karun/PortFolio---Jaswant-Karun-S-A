@@ -73,13 +73,13 @@ export const resume = {
     Email: 'jksam37@gmail.com',
     Phone: '+91 87541 59344',
     Location: 'Coimbatore, Tamil Nadu',
-    LinkedIn: 'linkedin.com/in/ (add your profile URL)',
-    GitHub: 'github.com/ (add your profile URL)',
-    LeetCode: 'leetcode.com/ (add your profile URL)',
-    HackerRank: 'hackerrank.com/ (add your profile URL)',
-    CodeChef: 'codechef.com/ (add your profile URL)',
-    Kaggle: 'kaggle.com/ (add your profile URL)',
-    Medium: 'medium.com/ (add your profile URL)',
+    LinkedIn: 'https://www.linkedin.com/in/jaswant-karun-s-a-abb63b376',
+    GitHub: 'https://github.com/Jaswant-Karun',
+    LeetCode: 'https://leetcode.com/u/JASWANT_KARUN_SA/',
+    HackerRank: 'https://www.hackerrank.com/profile/jksam37',
+    CodeChef: 'https://www.codechef.com/users/kpr24cb023',
+    Kaggle: 'https://www.kaggle.com/jaswantkarunsa',
+    Medium: 'https://medium.com/@jksam37',
   },
   sections: [
     {
@@ -203,6 +203,15 @@ export const contact = {
   email: 'jksam37@gmail.com',
   phone: '+91 87541 59344',
   location: 'Coimbatore, Tamil Nadu',
+  links: {
+    LinkedIn: 'https://www.linkedin.com/in/jaswant-karun-s-a-abb63b376',
+    GitHub: 'https://github.com/Jaswant-Karun',
+    LeetCode: 'https://leetcode.com/u/JASWANT_KARUN_SA/',
+    HackerRank: 'https://www.hackerrank.com/profile/jksam37',
+    CodeChef: 'https://www.codechef.com/users/kpr24cb023',
+    Kaggle: 'https://www.kaggle.com/jaswantkarunsa',
+    Medium: 'https://medium.com/@jksam37',
+  },
 };
 
 // Achievements shown by the Achievement Monument landmark.

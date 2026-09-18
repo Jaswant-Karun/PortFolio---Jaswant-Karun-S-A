@@ -338,7 +338,15 @@ export default function App() {
               </p>
               <div className="pr-links">
                 {['LinkedIn', 'GitHub', 'LeetCode', 'HackerRank', 'CodeChef', 'Kaggle', 'Medium'].map((link) => (
-                  <span key={link} className="pr-chip">{link}</span>
+                  <a
+                    key={link}
+                    className="pr-chip"
+                    href={resume.contact[link]}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {link}
+                  </a>
                 ))}
               </div>
             </header>
