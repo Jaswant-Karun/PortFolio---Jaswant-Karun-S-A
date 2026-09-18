@@ -2,7 +2,7 @@
 // Dashboard shell: sidebar + topbar + responsive mobile navigation.
 // ---------------------------------------------------------------------------
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Link, useRouter } from '../runtime';
 import { navItems, personal, config, socialLinks } from '../data';
 import { Icon, ResumeButton, ThemeToggle } from './primitives';
