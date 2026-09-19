@@ -1,4 +1,4 @@
-import { landmarks } from '../data/portfolio';
+import { landmarks, resumePath, resumeFileName } from '../data/portfolio';
 import { useQuest } from '../core/QuestManager';
 import { useState, useEffect } from 'react';
 
@@ -35,6 +35,15 @@ export default function Hud({ activeQuest, onSelectQuest, onResetView, heroName,
             <div className="hud-subtitle">{modeLabel} · XP {xp}</div>
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'flex-end' }}>
+            <a
+              className="ghost-button"
+              href={resumePath}
+              download={resumeFileName}
+              title="Download resume (PDF)"
+              style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}
+            >
+              Resume
+            </a>
             <button type="button" className="ghost-button" onClick={onOpenCustomizer} title="Customize">
               Customize
             </button>

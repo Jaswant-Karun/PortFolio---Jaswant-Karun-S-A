@@ -3,6 +3,13 @@
 // Shared by the professional view, the game HUD, and the landmark buildings.
 // ---------------------------------------------------------------------------
 
+// Public URL of the downloadable resume PDF. Drop the file at
+// `portfolio-world/public/resume.pdf` (Vite serves `public/` from the site
+// root). Referenced by the world HUD, the landmark InfoPanel, and the
+// professional portfolio sidebar so there is a single source of truth.
+export const resumePath = '/resume.pdf';
+export const resumeFileName = 'Jaswant_Karun_S_A_Resume.pdf';
+
 // High-level quest entries used by the world UI.
 export const questLog = [
   {

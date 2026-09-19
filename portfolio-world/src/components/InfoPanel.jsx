@@ -1,4 +1,4 @@
-import { projects, resume, skills, achievements, leadership, certifications } from '../data/portfolio';
+import { projects, resume, skills, achievements, leadership, certifications, resumePath, resumeFileName } from '../data/portfolio';
 
 function experienceFacts() {
   const items = resume.sections.find((section) => section.id === 'experience')?.items ?? [];
@@ -91,9 +91,14 @@ export default function InfoPanel({ quest, onClose }) {
         <button type="button" className="secondary-button" onClick={onClose}>
           Return to World
         </button>
-        <button type="button" className="primary-button compact">
-          Deploy Quest
-        </button>
+        <a
+          className="primary-button compact"
+          href={resumePath}
+          download={resumeFileName}
+          title="Download Jaswant Karun S A's resume (PDF)"
+        >
+          Download Resume
+        </a>
       </div>
     </section>
   );
