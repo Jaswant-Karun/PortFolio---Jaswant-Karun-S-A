@@ -13,6 +13,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 
@@ -27,16 +28,29 @@ function normalize(path) {
 const RouterContext = createContext({
   path: DEFAULT_PATH,
   navigate: () => {},
+  back: () => {},
+  canGoBack: false,
 });
 
 export function RouterProvider({ children, onExit }) {
-  const [path, setPath] = useState(() => normalize(window.location.pathname));
+  const initialPath = normalize(window.location.pathname);
+  const [path, setPath] = useState(initialPath);
+  const [canGoBack, setCanGoBack] = useState(false);
+
+  // In-app navigation stack so the topbar "back" button can tell whether there
+  // is a previous page to return to (vs. exiting back to the lobby).
+  const stackRef = useRef([initialPath]);
+  const indexRef = useRef(0);
+
+  const syncCanGoBack = useCallback(() => {
+    setCanGoBack(indexRef.current > 0);
+  }, []);
 
   // Reflect the dashboard route in the URL when the professional view mounts.
   useEffect(() => {
     const current = normalize(window.location.pathname);
     if (window.location.pathname !== current) {
-      window.history.replaceState({ pp: true }, '', current);
+      window.history.replaceState({ pp: true, idx: 0 }, '', current);
     }
     setPath(current);
   }, []);
@@ -47,11 +61,27 @@ export function RouterProvider({ children, onExit }) {
       setPath(next);
       return;
     }
-    if (replace) window.history.replaceState({ pp: true }, '', next);
-    else window.history.pushState({ pp: true }, '', next);
+    if (replace) {
+      window.history.replaceState({ pp: true, idx: indexRef.current }, '', next);
+      stackRef.current[indexRef.current] = next;
+    } else {
+      // Drop any forward entries, then push the new route onto the stack.
+      stackRef.current = stackRef.current.slice(0, indexRef.current + 1);
+      stackRef.current.push(next);
+      indexRef.current += 1;
+      window.history.pushState({ pp: true, idx: indexRef.current }, '', next);
+    }
     setPath(next);
+    syncCanGoBack();
     window.scrollTo?.({ top: 0 });
-  }, []);
+  }, [syncCanGoBack]);
+
+  // Browser-style back: returns to the previous in-app page when there is one,
+  // otherwise hands off to the lobby (onExit).
+  const back = useCallback(() => {
+    if (indexRef.current > 0) window.history.back();
+    else onExit?.();
+  }, [onExit]);
 
   // Browser back/forward. Leaving the /professional tree returns to the lobby.
   useEffect(() => {
@@ -61,13 +91,26 @@ export function RouterProvider({ children, onExit }) {
         onExit?.();
         return;
       }
-      setPath(normalize(loc));
+      const next = normalize(loc);
+      setPath(next);
+      const idx = window.history.state?.idx;
+      if (typeof idx === 'number' && idx >= 0) {
+        indexRef.current = idx;
+        stackRef.current[idx] = next;
+      } else {
+        const found = stackRef.current.lastIndexOf(next);
+        indexRef.current = found >= 0 ? found : 0;
+      }
+      syncCanGoBack();
     }
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
-  }, [onExit]);
+  }, [onExit, syncCanGoBack]);
 
-  const value = useMemo(() => ({ path, navigate }), [path, navigate]);
+  const value = useMemo(
+    () => ({ path, navigate, back, canGoBack }),
+    [path, navigate, back, canGoBack],
+  );
   return <RouterContext.Provider value={value}>{children}</RouterContext.Provider>;
 }
 

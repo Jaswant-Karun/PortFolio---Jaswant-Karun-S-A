@@ -75,10 +75,21 @@ export function Sidebar({ theme, onToggleTheme, onExit, onNavigate }) {
   );
 }
 
-export function Topbar({ item, theme, onToggleTheme, onOpenMobile }) {
+export function Topbar({ item, theme, onToggleTheme, onOpenMobile, onBack }) {
   const github = socialLinks.find((l) => l.id === 'github');
   return (
     <header className="pp-topbar">
+      {onBack ? (
+        <button
+          type="button"
+          className="pp-icon-btn pp-topbar-back"
+          aria-label="Go back"
+          title="Back"
+          onClick={onBack}
+        >
+          <Icon name="arrowLeft" size={18} />
+        </button>
+      ) : null}
       <button
         type="button"
         className="pp-topbar-menu"

@@ -154,6 +154,7 @@
 .pp-topbar-actions { display: flex; align-items: center; gap: 10px; }
 .pp-icon-btn { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--pp-border); color: var(--pp-muted); background: var(--pp-panel); transition: color .18s, transform .18s, border-color .18s; }
 .pp-icon-btn:hover { color: var(--pp-text); transform: translateY(-1px); border-color: var(--pp-border-strong); }
+.pp-topbar-back:hover { color: var(--pp-accent); border-color: var(--pp-accent); }
 .pp-theme-toggle { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--pp-border); color: var(--pp-muted); background: var(--pp-panel); transition: color .18s, transform .18s; }
 .pp-theme-toggle:hover { color: var(--pp-text); transform: translateY(-1px); }
 

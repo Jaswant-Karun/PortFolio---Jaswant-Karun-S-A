@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { RouterProvider, useRouter, useTheme } from './runtime';
 import { navItems, personal } from './data';
 import { Sidebar, Topbar, MobileNavigation } from './components/Layout';
+import { TerminalLauncher } from './components/Terminal';
 import { PageTransition } from './components/primitives';
 import Dashboard from './pages/Dashboard';
 import { Profile, Education } from './pages/ProfilePages';
@@ -52,7 +53,7 @@ function setMeta(selector, attr, content) {
 }
 
 function Shell({ onExit }) {
-  const { path } = useRouter();
+  const { path, back } = useRouter();
   const { theme, toggleTheme } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -91,6 +92,7 @@ function Shell({ onExit }) {
           theme={theme}
           onToggleTheme={toggleTheme}
           onOpenMobile={() => setMobileOpen(true)}
+          onBack={back}
         />
         <main className="pp-main" id="pp-main">
           <PageTransition routeKey={path}>
@@ -105,6 +107,7 @@ function Shell({ onExit }) {
         onToggleTheme={toggleTheme}
         onExit={onExit}
       />
+      <TerminalLauncher />
     </div>
   );
 }
