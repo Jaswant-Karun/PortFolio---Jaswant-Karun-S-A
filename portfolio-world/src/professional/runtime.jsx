@@ -121,7 +121,10 @@ export function useRouter() {
 // Anchor-like link that drives the History API router.
 export function Link({ to, children, className, activeClassName, onClick, ...rest }) {
   const { path, navigate } = useRouter();
-  const isActive = normalize(path) === normalize(to);
+  const target = normalize(to);
+  const current = normalize(path);
+  // Active on an exact match or on a child route (e.g. project case studies).
+  const isActive = current === target || current.startsWith(`${target}/`);
   const classes = [className, isActive ? activeClassName : ''].filter(Boolean).join(' ');
   return (
     <a

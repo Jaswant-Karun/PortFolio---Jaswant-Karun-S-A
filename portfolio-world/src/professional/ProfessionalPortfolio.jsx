@@ -6,13 +6,14 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { RouterProvider, useRouter, useTheme } from './runtime';
-import { navItems, personal } from './data';
+import { navItems, personal, getProjectBySlug } from './data';
 import { Sidebar, Topbar, MobileNavigation } from './components/Layout';
 import { TerminalLauncher } from './components/Terminal';
 import { PageTransition } from './components/primitives';
 import Dashboard from './pages/Dashboard';
 import { Profile, Education } from './pages/ProfilePages';
 import Projects from './pages/ProjectsPage';
+import ProjectCaseStudy from './pages/ProjectCaseStudy';
 import { Experience, Achievements } from './pages/WorkPages';
 import Certifications from './pages/CertificationsPage';
 import Skills from './pages/SkillsPage';
@@ -57,7 +58,19 @@ function Shell({ onExit }) {
   const { theme, toggleTheme } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const item = useMemo(() => navItems.find((n) => n.path === path) ?? navItems[0], [path]);
+  // Dynamic project case-study route: /professional/projects/:slug
+  const projectSlug = path.startsWith('/professional/projects/')
+    ? decodeURIComponent(path.slice('/professional/projects/'.length))
+    : null;
+
+  const item = useMemo(() => {
+    if (projectSlug) {
+      const project = getProjectBySlug(projectSlug);
+      return { title: project ? project.name : 'Project', crumb: 'Case Study' };
+    }
+    return navItems.find((n) => n.path === path) ?? navItems[0];
+  }, [path, projectSlug]);
+
   const Page = ROUTES[path] ?? Dashboard;
 
   // Close the mobile drawer whenever the route changes.
@@ -96,7 +109,7 @@ function Shell({ onExit }) {
         />
         <main className="pp-main" id="pp-main">
           <PageTransition routeKey={path}>
-            <Page />
+            {projectSlug ? <ProjectCaseStudy slug={projectSlug} /> : <Page />}
           </PageTransition>
         </main>
       </div>

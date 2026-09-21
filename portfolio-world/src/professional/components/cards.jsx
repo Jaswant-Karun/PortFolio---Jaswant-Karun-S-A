@@ -3,7 +3,7 @@
 // Every card is data-driven from `data.js` and never invents values.
 // ---------------------------------------------------------------------------
 
-import { useReveal } from '../runtime';
+import { useReveal, Link } from '../runtime';
 import { Badge, Button, Card, DataValue, Icon, Placeholder } from './primitives';
 
 export function ProjectCard({ project, index = 0 }) {
@@ -27,6 +27,9 @@ export function ProjectCard({ project, index = 0 }) {
         </div>
       </div>
       <div className="pp-project-actions">
+        <Link to={`/professional/projects/${project.slug}`} className="pp-btn pp-btn--primary">
+          <Icon name="write" size={16} /> <span>View Case Study</span>
+        </Link>
         {project.repo ? (
           <Button href={project.repo} external variant="ghost" icon="github">Code</Button>
         ) : (
