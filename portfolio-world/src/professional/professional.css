@@ -502,6 +502,40 @@
   .pp-timeline-dot { left: -19px; }
 }
 
+/* --------------------------- Project case study ------------------------- */
+.pp-case-back { margin-bottom: 4px; display: inline-flex; align-items: center; gap: 6px; }
+.pp-case-hero {
+  display: grid; grid-template-columns: 220px 1fr; gap: 22px;
+  align-items: start; padding: 0; overflow: hidden;
+}
+.pp-case-hero-media {
+  height: 100%; min-height: 180px; display: grid; place-items: center;
+  background: var(--pp-gradient); position: relative;
+}
+.pp-case-hero-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pp-case-hero-body { padding: 22px 22px 22px 0; display: flex; flex-direction: column; gap: 12px; }
+.pp-case-hero-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pp-case-name { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.01em; }
+.pp-case-tagline { color: var(--pp-muted); line-height: 1.6; }
+.pp-case-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+.pp-case-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
+}
+.pp-case-block { display: flex; flex-direction: column; gap: 10px; }
+.pp-case-block-title {
+  font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--pp-accent); font-weight: 700;
+}
+.pp-case-text { color: var(--pp-muted); line-height: 1.65; }
+.pp-case-notfound { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+
+@media (max-width: 720px) {
+  .pp-case-hero { grid-template-columns: 1fr; }
+  .pp-case-hero-media { min-height: 150px; }
+  .pp-case-hero-body { padding: 0 18px 18px; }
+  .pp-case-grid { grid-template-columns: 1fr; }
+}
+
 /* --------------------------- Interactive terminal ----------------------- */
 .pp-term-launcher {
   position: fixed; right: 22px; bottom: 22px; z-index: 40;
