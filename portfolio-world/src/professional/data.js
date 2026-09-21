@@ -123,17 +123,45 @@ export const leadership = rawLeadership.map((item, index) => {
 
 // Projects — uses the real project records. `repo` / `demo` remain the
 // configurable placeholders already present in the data (never invented).
-export const projects = rawProjects.map((project) => ({
-  id: project.id,
-  name: project.title,
-  description: project.description,
-  tech: project.tags,
-  status: 'Completed',
-  image: project.thumbnail,
-  repo: project.repo && !project.repo.startsWith('Add') ? project.repo : null,
-  demo: project.demo && !project.demo.startsWith('Add') ? project.demo : null,
-  featured: ['carbonwise-ai', 'erp-system', 'mesh-node'].includes(project.id),
-}));
+// Each project also carries a `caseStudy` object backing the detail route
+// (/professional/projects/:slug). Only information present in the repository is
+// filled in; every other field is `null` and rendered as an editable
+// placeholder so it can be completed later without touching components.
+export const projects = rawProjects.map((project) => {
+  const repo = project.repo && !project.repo.startsWith('Add') ? project.repo : null;
+  const demo = project.demo && !project.demo.startsWith('Add') ? project.demo : null;
+  return {
+    id: project.id,
+    slug: project.id,
+    name: project.title,
+    description: project.description,
+    tech: project.tags,
+    status: 'Completed',
+    image: project.thumbnail,
+    repo,
+    demo,
+    featured: ['carbonwise-ai', 'erp-system', 'mesh-node'].includes(project.id),
+    caseStudy: {
+      // Real content already present in the repository.
+      overview: project.description,
+      techStack: project.tags,
+      // Fields below are intentionally null until real details are provided.
+      role: null,
+      problem: null,
+      solution: null,
+      features: null,
+      architecture: null,
+      implementation: null,
+      challenges: null,
+      result: null,
+    },
+  };
+});
+
+// Lookup helper for the case-study route.
+export function getProjectBySlug(slug) {
+  return projects.find((p) => p.slug === slug) ?? null;
+}
 
 // Achievements — categorized so the page can group academic / hackathon / other.
 export const achievements = rawAchievements.map((item, index) => {
