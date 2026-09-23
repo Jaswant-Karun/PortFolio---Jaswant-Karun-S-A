@@ -3,7 +3,9 @@
 // Every card is data-driven from `data.js` and never invents values.
 // ---------------------------------------------------------------------------
 
+import { useState } from 'react';
 import { useReveal, Link } from '../runtime';
+import { relatedProjects } from '../data';
 import { Badge, Button, Card, DataValue, Icon, Placeholder } from './primitives';
 
 export function ProjectCard({ project, index = 0 }) {
@@ -140,6 +142,7 @@ export function CertificationCard({ certification, index = 0 }) {
         <h3>{certification.name}</h3>
         <div className="pp-cert-issuer">{certification.issuer}</div>
         <div className="pp-cert-meta">
+          {certification.category ? <Badge tone="accent">{certification.category}</Badge> : null}
           {certification.date ? <Badge tone="neutral">{certification.date}</Badge> : null}
           <span className="pp-cert-id">
             ID: <DataValue value={certification.credentialId} />
@@ -155,16 +158,46 @@ export function CertificationCard({ certification, index = 0 }) {
   );
 }
 
+// Individual skill chip with a hover tooltip (spec §8) showing the technology,
+// its category and the real projects that use it. Related projects are derived
+// from each project's tech tags in `data.js` — never invented.
+function SkillChip({ skill, category }) {
+  const [open, setOpen] = useState(false);
+  const related = relatedProjects(skill.name);
+  return (
+    <span
+      className="pp-skill"
+      tabIndex={0}
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+      onFocus={() => setOpen(true)}
+      onBlur={() => setOpen(false)}
+    >
+      <span className="pp-skill-name">{skill.name}</span>
+      {skill.level ? <span className="pp-skill-level">{skill.level}</span> : null}
+      {open ? (
+        <span className="pp-skill-tip" role="tooltip">
+          <span className="pp-skill-tip-name">{skill.name}</span>
+          <span className="pp-skill-tip-cat">{category}</span>
+          <span className="pp-skill-tip-label">Related projects</span>
+          {related.length ? (
+            <span className="pp-skill-tip-projects">{related.join(' · ')}</span>
+          ) : (
+            <span className="pp-skill-tip-empty">No tagged project yet</span>
+          )}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
 export function SkillGroup({ group }) {
   return (
     <Card className="pp-skill-group" hover={false}>
       <h3 className="pp-skill-group-title">{group.category}</h3>
       <div className="pp-tags pp-tags--skills">
         {group.skills.map((skill) => (
-          <span className="pp-skill" key={skill.name} title={skill.name}>
-            <span className="pp-skill-name">{skill.name}</span>
-            {skill.level ? <span className="pp-skill-level">{skill.level}</span> : null}
-          </span>
+          <SkillChip key={skill.name} skill={skill} category={group.category} />
         ))}
       </div>
     </Card>

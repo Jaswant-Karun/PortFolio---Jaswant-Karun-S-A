@@ -36,6 +36,8 @@ export const personal = {
   name: resume.name,
   role: 'Software Developer · AI · Full Stack · Cloud',
   headline: 'Developer • AI/ML • Full Stack • Cloud',
+  subtitle:
+    'Computer Science & Business Systems Student | Full-Stack Developer | AI/ML Enthusiast',
   degree: 'B.Tech Computer Science & Business Systems',
   college: 'KPR Institute of Engineering and Technology, Coimbatore',
   academicYear: '2024 – 2028',
@@ -163,6 +165,38 @@ export function getProjectBySlug(slug) {
   return projects.find((p) => p.slug === slug) ?? null;
 }
 
+// Related-projects index for the skills hover tooltip (spec §8). Built purely
+// from each project's real tech tags — nothing is invented.
+function normalizeTech(value) {
+  return String(value).toLowerCase().replace(/\.js$/g, '').replace(/[.\s]/g, '').trim();
+}
+
+const skillProjectIndex = (() => {
+  const map = new Map();
+  const add = (key, name) => {
+    if (!key) return;
+    const k = key.toLowerCase();
+    if (!map.has(k)) map.set(k, []);
+    const arr = map.get(k);
+    if (!arr.includes(name)) arr.push(name);
+  };
+  projects.forEach((p) => {
+    (p.tech || []).forEach((t) => {
+      add(t, p.name);
+      add(normalizeTech(t), p.name);
+    });
+  });
+  return map;
+})();
+
+export function relatedProjects(skillName) {
+  if (!skillName) return [];
+  const keys = [skillName.toLowerCase(), normalizeTech(skillName)];
+  const found = new Set();
+  keys.forEach((k) => (skillProjectIndex.get(k) || []).forEach((n) => found.add(n)));
+  return [...found];
+}
+
 // Achievements — categorized so the page can group academic / hackathon / other.
 export const achievements = rawAchievements.map((item, index) => {
   const title = item.title;
@@ -175,7 +209,17 @@ export const achievements = rawAchievements.map((item, index) => {
 });
 
 // Certifications — credential IDs / verification URLs are not in the resume so
-// they stay null (never fabricated).
+// they stay null (never fabricated). `category` is derived from the real
+// certification title so the page can offer spec-compliant filtering.
+function certCategory(name) {
+  const n = (name || '').toLowerCase();
+  if (/generative ai|\bai\b|machine learning|genai/.test(n)) return 'AI';
+  if (/mongodb|database|\bsql\b/.test(n)) return 'Database';
+  if (/\boci\b|aws|azure|gcp|cloud|data platform/.test(n)) return 'Cloud';
+  if (/developer|github|postman|\bapi\b|react|node|javascript|python|frontend|backend/.test(n)) return 'Development';
+  return 'Other';
+}
+
 export const certifications = rawCertifications.map((cert, index) => {
   const [issuer, date] = cert.detail.split(' · ');
   return {
@@ -183,11 +227,15 @@ export const certifications = rawCertifications.map((cert, index) => {
     name: cert.title,
     issuer,
     date,
+    category: certCategory(cert.title),
     credentialId: null,
     verifyUrl: null,
     topics: null,
   };
 });
+
+// Certification filter order (spec §13).
+export const certificationFilters = ['All', 'AI', 'Cloud', 'Development', 'Database', 'Other'];
 
 // Skills matrix — grouped from the real skills list. No fake proficiency values;
 // `level` is null so the UI renders clean chips instead of invented bars.
@@ -306,6 +354,18 @@ export const quickStats = [
 
 export const resumeHighlights = resume.highlights;
 
+// Compact "About" info cards (spec §7). Descriptive labels drawn from the real
+// profile — no invented facts.
+export const profileCards = [
+  { id: 'student', label: 'Student', value: 'B.Tech CSBS', icon: 'cap' },
+  { id: 'builder', label: 'Builder', value: 'Full Stack + AI', icon: 'code' },
+  { id: 'learner', label: 'Learner', value: 'DSA + Cloud + AI', icon: 'layers' },
+  { id: 'solver', label: 'Problem Solver', value: 'Projects + Hackathons', icon: 'trophy' },
+];
+
+// Developer status card focus areas (spec §6), from the real interest list.
+export const statusFocus = ['Full Stack', 'AI / GenAI', 'Cloud', 'Software Engineering'];
+
 // Navigation definition shared by the sidebar, topbar and mobile nav.
 export const navItems = [
   { path: '/professional/dashboard', label: 'Dashboard', icon: 'grid', title: 'Dashboard', crumb: 'Overview' },
@@ -320,6 +380,7 @@ export const navItems = [
   { path: '/professional/hackerrank', label: 'HackerRank', icon: 'code', title: 'HackerRank', crumb: 'Profile' },
   { path: '/professional/skills', label: 'Skills', icon: 'layers', title: 'Skills', crumb: 'Matrix' },
   { path: '/professional/education', label: 'Education', icon: 'cap', title: 'Education', crumb: 'Academics' },
+  { path: '/professional/resume', label: 'Resume', icon: 'write', title: 'Resume', crumb: 'CV' },
   { path: '/professional/contact', label: 'Contact', icon: 'mail', title: 'Contact', crumb: 'Get in touch' },
 ];
 
@@ -333,10 +394,13 @@ export const portfolioData = {
   projects,
   achievements,
   certifications,
+  certificationFilters,
   skillCategories,
   codingProfiles,
   quickStats,
   resumeHighlights,
+  profileCards,
+  statusFocus,
   navItems,
 };
 

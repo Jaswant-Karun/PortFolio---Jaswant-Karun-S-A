@@ -4,17 +4,19 @@
 // while active and restores the previous title on unmount.
 // ---------------------------------------------------------------------------
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RouterProvider, useRouter, useTheme } from './runtime';
 import { navItems, personal, getProjectBySlug } from './data';
 import { Sidebar, Topbar, MobileNavigation } from './components/Layout';
 import { TerminalLauncher } from './components/Terminal';
 import GlassBreak from './components/GlassBreak';
+import BootSequence from './components/BootSequence';
 import { PageTransition } from './components/primitives';
 import Dashboard from './pages/Dashboard';
 import { Profile, Education } from './pages/ProfilePages';
 import Projects from './pages/ProjectsPage';
 import ProjectCaseStudy from './pages/ProjectCaseStudy';
+import Resume from './pages/ResumePage';
 import { Experience, Achievements } from './pages/WorkPages';
 import Certifications from './pages/CertificationsPage';
 import Skills from './pages/SkillsPage';
@@ -35,6 +37,7 @@ const ROUTES = {
   '/professional/hackerrank': HackerRank,
   '/professional/skills': Skills,
   '/professional/education': Education,
+  '/professional/resume': Resume,
   '/professional/contact': Contact,
 };
 
@@ -128,8 +131,11 @@ function Shell({ onExit }) {
 }
 
 export default function ProfessionalPortfolio({ onExit }) {
+  const [booted, setBooted] = useState(false);
+  const finishBoot = useCallback(() => setBooted(true), []);
   return (
     <RouterProvider onExit={onExit}>
+      {!booted && <BootSequence onDone={finishBoot} />}
       <Shell onExit={onExit} />
     </RouterProvider>
   );
