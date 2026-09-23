@@ -11,6 +11,7 @@ import {
   achievements,
   codingProfiles,
   socialLinks,
+  statusFocus,
 } from '../data';
 import {
   Badge,
@@ -19,40 +20,74 @@ import {
   Icon,
   ResumeButton,
   SectionHeader,
+  SocialLinks,
   StatCard,
 } from '../components/primitives';
 import { ProjectCard, ExperienceTimeline, AchievementCard, CodingProfileCard } from '../components/cards';
 import { ContributionGraph } from '../components/charts';
 
+const HERO_SOCIALS = ['github', 'linkedin', 'leetcode', 'email'];
+
+// Futuristic developer status card shown beside the hero (spec §6).
+function DeveloperStatus() {
+  return (
+    <Card className="pp-devstatus" hover={false}>
+      <div className="pp-devstatus-head">
+        <span className="pp-devstatus-logo" aria-hidden="true">JK</span>
+        <span className="pp-devstatus-name">{personal.name}</span>
+      </div>
+      <div className="pp-devstatus-row">
+        <span className="pp-devstatus-label">Status</span>
+        <span className="pp-status"><i className="pp-status-dot" /> {personal.availabilityLabel}</span>
+      </div>
+      <div className="pp-devstatus-row">
+        <span className="pp-devstatus-label">Focus</span>
+        <div className="pp-devstatus-focus">
+          {statusFocus.map((f) => <span className="pp-tag" key={f}>{f}</span>)}
+        </div>
+      </div>
+      <div className="pp-devstatus-row">
+        <span className="pp-devstatus-label">Location</span>
+        <span className="pp-devstatus-value">{personal.location}</span>
+      </div>
+      <div className="pp-devstatus-row">
+        <span className="pp-devstatus-label">Education</span>
+        <span className="pp-devstatus-value">
+          {personal.degree}
+          <small>{personal.college}</small>
+        </span>
+      </div>
+    </Card>
+  );
+}
+
 function Hero() {
-  const github = socialLinks.find((l) => l.id === 'github');
-  const linkedin = socialLinks.find((l) => l.id === 'linkedin');
   return (
     <Card className="pp-hero" hover={false}>
+      <div className="pp-hero-grid" aria-hidden="true" />
       <div className="pp-hero-copy">
         <span className="pp-status">
           <i className="pp-status-dot" /> {personal.availabilityLabel}
         </span>
         <h1 className="pp-hero-name">{personal.name}</h1>
-        <p className="pp-hero-degree">{personal.degree}</p>
-        <p className="pp-hero-headline">{personal.headline}</p>
+        <p className="pp-hero-subtitle">{personal.subtitle}</p>
         <p className="pp-hero-intro">{personal.intro}</p>
         <div className="pp-hero-actions">
           <Link to="/professional/projects" className="pp-btn pp-btn--primary">
             <Icon name="folder" size={16} /> <span>View Projects</span>
           </Link>
-          <ResumeButton variant="secondary" />
-          {github ? (
-            <Button href={github.href} external variant="ghost" icon="github">GitHub</Button>
-          ) : null}
-          {linkedin ? (
-            <Button href={linkedin.href} external variant="ghost" icon="linkedin">LinkedIn</Button>
-          ) : null}
+          <Link to="/professional/contact" className="pp-btn pp-btn--secondary">
+            <Icon name="mail" size={16} /> <span>Contact Me</span>
+          </Link>
+          <ResumeButton variant="ghost" />
         </div>
+        <SocialLinks
+          className="pp-hero-social"
+          links={socialLinks.filter((l) => HERO_SOCIALS.includes(l.id))}
+        />
       </div>
-      <div className="pp-hero-visual" aria-hidden="true">
-        <div className="pp-hero-orb" />
-        <div className="pp-hero-ring" />
+      <div className="pp-hero-side">
+        <DeveloperStatus />
       </div>
     </Card>
   );
