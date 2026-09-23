@@ -9,6 +9,7 @@ import { RouterProvider, useRouter, useTheme } from './runtime';
 import { navItems, personal, getProjectBySlug } from './data';
 import { Sidebar, Topbar, MobileNavigation } from './components/Layout';
 import { TerminalLauncher } from './components/Terminal';
+import GlassBreak from './components/GlassBreak';
 import { PageTransition } from './components/primitives';
 import Dashboard from './pages/Dashboard';
 import { Profile, Education } from './pages/ProfilePages';
@@ -112,6 +113,7 @@ function Shell({ onExit }) {
             {projectSlug ? <ProjectCaseStudy slug={projectSlug} /> : <Page />}
           </PageTransition>
         </main>
+        <GlassBreak active={!projectSlug && path === '/professional/dashboard'} />
       </div>
       <MobileNavigation
         open={mobileOpen}
