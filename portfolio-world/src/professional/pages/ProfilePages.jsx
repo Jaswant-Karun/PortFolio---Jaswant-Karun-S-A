@@ -8,6 +8,7 @@ import {
   socialLinks,
   resumeHighlights,
   quickStats,
+  profileCards,
 } from '../data';
 import {
   Badge,
@@ -39,6 +40,15 @@ export function Profile() {
         <Card hover={false} className="pp-about">
           <p>{personal.summary}</p>
         </Card>
+        <div className="pp-about-cards">
+          {profileCards.map((card, index) => (
+            <Card className="pp-about-card" key={card.id} style={{ '--i': index }}>
+              <span className="pp-about-card-icon"><Icon name={card.icon} size={20} /></span>
+              <span className="pp-about-card-label">{card.label}</span>
+              <span className="pp-about-card-value">{card.value}</span>
+            </Card>
+          ))}
+        </div>
       </section>
 
       <section className="pp-block">

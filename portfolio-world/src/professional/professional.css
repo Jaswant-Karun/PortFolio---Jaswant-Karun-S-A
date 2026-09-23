@@ -241,6 +241,45 @@
 @keyframes pp-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
 @keyframes pp-spin { to { transform: rotate(360deg); } }
 
+/* Hero animated grid backdrop (§5) */
+.pp-hero-grid {
+  position: absolute; inset: -40% -10% auto -10%; height: 220%; z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(34, 211, 238, .08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(108, 140, 255, .08) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: radial-gradient(circle at 30% 40%, #000 10%, transparent 70%);
+  animation: pp-hero-grid-move 18s linear infinite;
+}
+@keyframes pp-hero-grid-move { to { background-position: 46px 46px, 46px 46px; } }
+.pp-hero-subtitle { font-size: clamp(.9rem, 1.4vw, 1.05rem); color: var(--pp-accent-2); font-weight: 600; line-height: 1.5; margin-top: 4px; }
+.pp-hero-side { position: relative; z-index: 2; flex-shrink: 0; width: 320px; }
+.pp-hero-social { margin-top: 18px; justify-content: flex-start; }
+
+/* Developer status card (§6) */
+.pp-devstatus {
+  display: flex; flex-direction: column; gap: 14px; padding: 20px;
+  border-radius: 18px; background: color-mix(in srgb, var(--pp-accent) 6%, var(--pp-panel-solid));
+  border: 1px solid var(--pp-border-strong); box-shadow: var(--pp-shadow);
+}
+.pp-devstatus-head { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--pp-border); }
+.pp-devstatus-logo {
+  width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+  font-weight: 800; font-size: .95rem; color: #061018; background: var(--pp-gradient);
+  box-shadow: 0 8px 22px rgba(34, 211, 238, .28);
+}
+.pp-devstatus-name { font-weight: 700; font-size: .98rem; letter-spacing: .01em; }
+.pp-devstatus-row { display: flex; flex-direction: column; gap: 6px; }
+.pp-devstatus-label { font-size: .68rem; text-transform: uppercase; letter-spacing: .12em; color: var(--pp-faint); font-weight: 700; }
+.pp-devstatus-value { font-size: .88rem; color: var(--pp-text); font-weight: 560; line-height: 1.45; }
+.pp-devstatus-value small { display: block; font-size: .78rem; color: var(--pp-muted); font-weight: 500; margin-top: 2px; }
+.pp-devstatus-focus { display: flex; flex-wrap: wrap; gap: 6px; }
+@media (max-width: 900px) {
+  .pp-hero { flex-direction: column; align-items: stretch; }
+  .pp-hero-side { width: 100%; }
+  .pp-hero-copy { max-width: none; }
+}
+
 /* -------------------------------- Stats --------------------------------- */
 .pp-stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 .pp-stat { display: flex; flex-direction: column; gap: 6px; animation: pp-rise .5s ease both; animation-delay: calc(var(--i, 0) * 60ms); }
