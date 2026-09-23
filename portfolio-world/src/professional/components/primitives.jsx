@@ -213,9 +213,9 @@ export function ResumeButton({ variant = 'primary', label = 'Download Resume', c
   );
 }
 
-export function SocialLinks({ links, variant = 'ghost' }) {
+export function SocialLinks({ links, variant = 'ghost', className = '' }) {
   return (
-    <div className="pp-social">
+    <div className={`pp-social ${className}`.trim()}>
       {links.map((link) => (
         <a
           key={link.id}
